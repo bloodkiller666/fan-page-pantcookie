@@ -58,3 +58,9 @@ lerna-debug.log*
 .env
 .env.*
 !.env.example
+
+# Real exam questions and answers (this repository is public)
+/private/
+
+# Browser test captures
+.playwright-mcp/
