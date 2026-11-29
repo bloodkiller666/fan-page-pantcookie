@@ -62,6 +62,7 @@
     "unmute": "Activar voz",
     "closedTitle": "Zona cerrada",
     "closedBody": "Esta sección está cerrada por actividades panteriles. Vuelve cuando se acabe la fiesta.",
+    "disabledBody": "Esta sección está deshabilitada por el momento.",
     "closedCta": "Ir a Juegos",
     "closedHome": "Volver al inicio",
     "lockedGame": "Vuelve después del evento",

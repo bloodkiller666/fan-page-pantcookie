@@ -1,4 +1,5 @@
 import 'server-only';
+import { createHash } from 'node:crypto';
 import { SignJWT, jwtVerify } from 'jose';
 import raw from './questions.json';
 import { Exam, examSchema } from './schema';
@@ -21,10 +22,15 @@ export function loadExam(): Exam {
     return cached;
 }
 
+/**
+ * Signing key for the attempt ticket. EXAM_TOKEN_SECRET is optional: without it the key is derived
+ * from the exam itself, so the game needs no environment variables and every server instance agrees.
+ * The ticket only fixes question order and start time; grading never reveals the answers.
+ */
 const secret = () => {
-    const value = process.env.EXAM_TOKEN_SECRET || process.env.ADMIN_JWT_SECRET;
-    if (!value || value.length < 32) throw new Error('EXAM_TOKEN_SECRET (or ADMIN_JWT_SECRET) must be set with 32+ characters.');
-    return new TextEncoder().encode(value);
+    const value = process.env.EXAM_TOKEN_SECRET;
+    if (value && value.length >= 32) return new TextEncoder().encode(value);
+    return new Uint8Array(createHash('sha256').update(`exam-ticket:${JSON.stringify(loadExam())}`).digest());
 };
 
 export interface ExamTicket {

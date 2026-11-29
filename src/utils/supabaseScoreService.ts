@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient';
+import { FEATURES } from '../lib/features';
 
 export type GameType = 'puzzle' | 'trivia' | 'shura_run';
 
@@ -27,6 +28,8 @@ export const submitGameScore = async (
   difficulty?: string,
   metadata?: any
 ) => {
+  if (!FEATURES.supabase) return { success: true, updated: false, ignored: true };
+
   try {
     let query = supabase
       .from('game_scores')
@@ -109,6 +112,8 @@ export const getGameLeaderboard = async (
   difficulty?: string,
   limit: number = 10
 ) => {
+  if (!FEATURES.supabase) return [];
+
   try {
     let query = supabase
       .from('game_scores')
@@ -144,6 +149,8 @@ export const checkExistingScore = async (
   playerName: string,
   difficulty?: string
 ) => {
+  if (!FEATURES.supabase) return { exists: false, score: null };
+
   try {
     let query = supabase
       .from('game_scores')

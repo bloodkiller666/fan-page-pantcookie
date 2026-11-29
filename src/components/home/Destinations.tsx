@@ -7,6 +7,7 @@ import { MdArrowForward, MdForum, MdInfo, MdMail, MdPhotoLibrary, MdSportsEsport
 import type { IconType } from 'react-icons';
 import { useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
+import { isDisabledPath } from '../../lib/features';
 import { useTransition } from '../../context/TransitionContext';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 import RevealTitle from '../ui/RevealTitle';
@@ -89,7 +90,7 @@ export default function Destinations() {
                 </p>
 
                 <div className="mt-20 space-y-24 sm:space-y-32">
-                    {items.map(({ path, title, description, Icon, tone, image }, i) => (
+                    {items.filter((item) => !isDisabledPath(item.path)).map(({ path, title, description, Icon, tone, image }, i) => (
                         <article key={path} className="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
                             <Link
                                 href={path}

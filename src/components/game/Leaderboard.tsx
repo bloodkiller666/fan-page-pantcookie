@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { MdEmojiEvents } from 'react-icons/md';
 import { getGameLeaderboard, GameType } from '../../utils/supabaseScoreService';
+import { FEATURES } from '../../lib/features';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface Score {
@@ -30,6 +31,7 @@ const Leaderboard = ({ difficulty, category, currentPlayer, game = 'puzzle', cla
     const gameType = (game === 'shura-run' ? 'shura_run' : game) as GameType;
 
     useEffect(() => {
+        if (!FEATURES.supabase) return;
         if (game === 'puzzle' && !activeFilter) return;
         if (game === 'trivia' && !activeFilter) return;
 
@@ -62,6 +64,9 @@ const Leaderboard = ({ difficulty, category, currentPlayer, game = 'puzzle', cla
         const secs = seconds % 60;
         return `${mins}:${secs.toString().padStart(2, '0')}`;
     };
+
+    // No ranking while scores are not being saved
+    if (!FEATURES.supabase) return null;
 
     return (
         <aside className={className || 'mt-6 h-fit w-full shrink-0 lg:sticky lg:top-24 lg:mt-0 lg:w-80'} aria-label={t('games.leaderboard.title')}>

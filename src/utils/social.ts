@@ -1,3 +1,4 @@
+import { FEATURES } from '../lib/features';
 export async function getTwitchFollowers() {
   const CLIENT_ID = process.env.TWITCH_CLIENT_ID;
   const CLIENT_SECRET = process.env.TWITCH_CLIENT_SECRET;
@@ -74,6 +75,8 @@ export async function getDiscordMembers() {
 }
 
 export async function performSync() {
+  if (!FEATURES.supabase) return { success: true, message: 'Supabase disabled', skipped: true };
+
   const { createClient } = await import('@supabase/supabase-js');
   
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;

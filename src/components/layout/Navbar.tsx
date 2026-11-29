@@ -6,6 +6,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MdClose, MdDarkMode, MdExpandMore, MdLightMode, MdLock, MdMenu, MdTranslate } from 'react-icons/md';
 import { isLockedRoute } from '../../lib/event';
+import { isDisabledPath } from '../../lib/features';
 import { useEvent } from '../../lib/useEvent';
 import { ES, US, JP, FR } from 'country-flag-icons/react/3x2';
 import { useLanguage } from '../../context/LanguageContext';
@@ -33,7 +34,7 @@ const Navbar = () => {
     const { transitionTo } = useTransition();
     const pathname = usePathname() || '';
     const { active: eventActive } = useEvent();
-    const closed = (path: string) => eventActive && isLockedRoute(path);
+    const closed = (path: string) => isDisabledPath(path) || (eventActive && isLockedRoute(path));
 
     const [theme, setTheme] = useState<'dark' | 'light'>('dark');
     const [menuOpen, setMenuOpen] = useState(false);

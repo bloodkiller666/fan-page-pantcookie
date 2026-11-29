@@ -6,6 +6,7 @@ import { MdEdit, MdLock, MdPlayArrow } from 'react-icons/md';
 import ExamGame from '../components/game/exam/ExamGame';
 import { isLockedGame } from '../lib/event';
 import { useEvent } from '../lib/useEvent';
+import { FEATURES, GUEST_NAME } from '../lib/features';
 import script from '../data/eventScript.json';
 import PuzzleGame from '../components/game/PuzzleGame';
 import TriviaGame from '../components/game/trivia/TriviaGame';
@@ -28,12 +29,13 @@ const GamesContent = () => {
     const router = useRouter();
     const searchParams = useSearchParams();
     const [selected, setSelected] = useState<GameId | null>(null);
-    const [playerName, setPlayerName] = useState('');
+    const [playerName, setPlayerName] = useState(FEATURES.playerName ? '' : GUEST_NAME);
     const [showNamePrompt, setShowNamePrompt] = useState(false);
     const shelfRef = useRef<HTMLDivElement>(null);
     const { ready: eventReady, active: eventActive } = useEvent();
 
     useEffect(() => {
+        if (!FEATURES.playerName) return;
         const savedName = localStorage.getItem('playerName');
         if (savedName) setPlayerName(savedName);
         // During the event the old games are closed, so no name is needed
@@ -51,7 +53,7 @@ const GamesContent = () => {
 
     useEffect(() => {
         const game = searchParams?.get('game');
-        const savedName = localStorage.getItem('playerName');
+        const savedName = FEATURES.playerName ? localStorage.getItem('playerName') : GUEST_NAME;
 
         if (game === 'examen') {
             // Anonymous: no player name needed
@@ -140,7 +142,7 @@ const GamesContent = () => {
                         <p className="mt-4 text-lg font-medium text-[var(--muted)]">{t('games.subtitle')}</p>
                     </div>
 
-                    {playerName && (
+                    {FEATURES.playerName && playerName && (
                         <button
                             type="button"
                             onClick={() => setShowNamePrompt(true)}
@@ -204,13 +206,15 @@ const GamesContent = () => {
                         );
                     })}
 
-                    {/* Empty slot: room for the next cartridge */}
-                    <div className="game-cart" aria-hidden>
-                        <div className="flex aspect-[4/5] flex-col items-center justify-center gap-4 border-[3px] border-dashed border-[var(--line)] text-[var(--muted)] opacity-70">
-                            <MdLock className="text-5xl" />
-                            <span className="score text-[0.6rem]">COMING SOON</span>
+                    {/* Empty slot: room for the next cartridge. During the event the exam takes it */}
+                    {!eventActive && (
+                        <div className="game-cart" aria-hidden>
+                            <div className="flex aspect-[4/5] flex-col items-center justify-center gap-4 border-[3px] border-dashed border-[var(--line)] text-[var(--muted)] opacity-70">
+                                <MdLock className="text-5xl" />
+                                <span className="score text-[0.6rem]">COMING SOON</span>
+                            </div>
                         </div>
-                    </div>
+                    )}
                 </div>
             </div>
 

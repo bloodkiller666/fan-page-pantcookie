@@ -44,10 +44,6 @@ Una plataforma interactiva de alto rendimiento dedicada a la comunidad de **Shur
    pnpm dev
    ```
 
-### Despliegue en Vercel
-
-Añade la variable de entorno `ENABLE_EXPERIMENTAL_COREPACK=1` para que Vercel use la versión de pnpm indicada en `packageManager`.
-
 ## 🔒 Seguridad
 
 El proyecto implementa estándares de seguridad avanzados:

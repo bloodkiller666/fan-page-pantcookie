@@ -7,6 +7,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { useTransition } from '../context/TransitionContext';
 import RevealTitle from '../components/ui/RevealTitle';
 import script from '../data/eventScript.json';
+import { isDisabledPath } from '../lib/features';
+import { useEvent } from '../lib/useEvent';
 
 const SECTION_KEYS: Record<string, string> = {
     '/chat': 'nav.chat',
@@ -21,6 +23,9 @@ export default function Cerrado({ from }: { from: string }) {
     const { transitionTo } = useTransition();
     const rootRef = useRef<HTMLDivElement>(null);
     const key = SECTION_KEYS[from];
+    const { active: eventActive } = useEvent();
+    // Switched off outside the event: no party to blame
+    const body = !eventActive && isDisabledPath(from) ? script.ui.disabledBody : script.ui.closedBody;
 
     useEffect(() => {
         const mm = gsap.matchMedia();
@@ -51,7 +56,7 @@ export default function Cerrado({ from }: { from: string }) {
                     <RevealTitle as="h1" className="font-display text-[clamp(2.8rem,8vw,6rem)] font-bold uppercase leading-[0.95] tracking-[-0.02em]">
                         {script.ui.closedTitle}
                     </RevealTitle>
-                    <p className="lock-in mt-6 max-w-[48ch] text-xl font-medium leading-relaxed">{script.ui.closedBody}</p>
+                    <p className="lock-in mt-6 max-w-[48ch] text-xl font-medium leading-relaxed">{body}</p>
                     {key && <p className="lock-in mt-4 font-display text-lg font-bold uppercase tracking-[0.1em] text-[var(--muted)]">{t(key)}</p>}
 
                     <div className="lock-in mt-10 flex flex-wrap gap-4">
