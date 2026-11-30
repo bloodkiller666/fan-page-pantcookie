@@ -2,11 +2,11 @@
 
 export const EVENT = {
     /**
-     * First instant of the event: 18 Dec 2026 00:00 in Lima (UTC-5).
-     * Peru is one hour ahead of Mexico City, so the event opens when it is already the 18th
-     * for the Peruvian side and everyone shares one clock. Override with NEXT_PUBLIC_EVENT_START.
+     * First instant of the event, in Lima time (UTC-5). Brought forward on 30 Nov 2026 so it is
+     * live for everyone now. The planned date was 2026-12-18T00:00:00-05:00: put it back to make
+     * the event wait for the birthday again. NEXT_PUBLIC_EVENT_START overrides it.
      */
-    startsAt: process.env.NEXT_PUBLIC_EVENT_START || '2026-12-18T00:00:00-05:00',
+    startsAt: process.env.NEXT_PUBLIC_EVENT_START || '2026-11-29T00:00:00-05:00',
     /** Optional end (ISO). Empty = the event mode stays on after the 18th. */
     endsAt: process.env.NEXT_PUBLIC_EVENT_END || '',
 
