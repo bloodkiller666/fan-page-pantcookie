@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MdClose, MdDarkMode, MdExpandMore, MdLightMode, MdLock, MdMenu, MdTranslate } from 'react-icons/md';
-import { isLockedRoute } from '../../lib/event';
+import { isLockedGame, isLockedRoute } from '../../lib/event';
 import { isDisabledPath } from '../../lib/features';
 import { useEvent } from '../../lib/useEvent';
 import { ES, US, JP, FR } from 'country-flag-icons/react/3x2';
@@ -120,7 +120,8 @@ const Navbar = () => {
                 { label: t('nav.gamesPuzzle'), path: '/games?game=puzzle' },
                 { label: t('nav.gamesTrivia'), path: '/games?game=trivia' },
                 { label: t('nav.gamesShuraRun'), path: '/games?game=shuraRun' },
-            ],
+                // Games closed by the event are not listed at all
+            ].filter((sub) => !(eventActive && isLockedGame(sub.path.split('game=')[1]))),
         },
         { path: '/chat', label: t('nav.chat') },
         {
@@ -332,7 +333,7 @@ const Navbar = () => {
                                     {closed(link.path) && <MdLock className="text-2xl" aria-label="cerrado" />}
                                 </span>
                             </Link>
-                            {link.subItems && (
+                            {!!link.subItems?.length && (
                                 <ul className="mt-3 flex flex-wrap gap-2">
                                     {link.subItems.map((sub) => (
                                         <li key={sub.path}>

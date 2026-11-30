@@ -174,14 +174,21 @@ const GamesContent = () => {
                             <div className="cart-shell is-interactive h-full">
                                 <div className={`cart cart--${game.tone} h-full`}>
                                     <div className="cart__face flex h-full flex-col">
+                                        {/* A closed cartridge is fully covered: no art, title or description in the page */}
+                                        {closed ? (
+                                            <div
+                                                className="flex min-h-[24rem] flex-1 items-center justify-center p-5"
+                                                style={{ background: 'repeating-linear-gradient(-45deg, #2f1a2e 0 22px, #180917 22px 44px)' }}
+                                            >
+                                                <span className="flex -rotate-6 flex-col items-center gap-3 border-[3px] border-white bg-[#180917] px-6 py-5 text-center text-white shadow-[6px_6px_0_rgba(255,255,255,0.25)]">
+                                                    <MdLock className="text-5xl" aria-hidden />
+                                                    <span className="font-display text-xl font-bold uppercase tracking-[0.1em]">{script.ui.lockedGame}</span>
+                                                </span>
+                                            </div>
+                                        ) : (
+                                        <>
                                         <div className="relative aspect-[4/3] overflow-hidden border-b-[3px] border-[var(--ink)] bg-[var(--ink)]">
                                             {game.isNew && <span className="absolute left-3 top-3 z-10 border-[3px] border-[var(--ink)] bg-[var(--yellow)] px-3 py-1 font-display text-sm font-bold uppercase tracking-[0.1em] text-[var(--ink)] shadow-[3px_3px_0_var(--ink)]">{script.ui.newTag}</span>}
-                                            {closed && (
-                                                <span className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[var(--ink)]/70 text-center text-white">
-                                                    <MdLock className="text-5xl" aria-hidden />
-                                                    <span className="px-3 font-display text-sm font-bold uppercase tracking-[0.1em]">{script.ui.lockedGame}</span>
-                                                </span>
-                                            )}
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
                                             <img
                                                 src={ART[game.id]}
@@ -195,9 +202,11 @@ const GamesContent = () => {
                                             <p className="text-base font-semibold leading-snug">{game.desc}</p>
                                             <span className="mt-auto inline-flex items-center gap-2 pt-3 font-display text-sm font-bold uppercase tracking-[0.1em]">
                                                 <MdPlayArrow className="text-2xl" aria-hidden />
-                                                {closed ? script.ui.lockedGame : game.action}
+                                                {game.action}
                                             </span>
                                         </div>
+                                        </>
+                                        )}
                                         <div className="pins" aria-hidden />
                                     </div>
                                 </div>
