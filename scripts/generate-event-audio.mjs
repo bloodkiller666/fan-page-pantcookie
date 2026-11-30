@@ -33,7 +33,7 @@ for (const id of ids) {
                 pitch: line.pitch,
                 timeout: 30000,
             });
-            await tts.ttsPromise(line.text, temp);
+            await tts.ttsPromise(line.say ?? line.text, temp);
             const { size } = statSync(temp);
             if (size < 2000) throw new Error(`audio vacío (${size} bytes)`);
             // Only replace a good file with another good file

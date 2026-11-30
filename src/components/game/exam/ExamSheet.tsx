@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import { MdArrowBack, MdFastForward, MdRefresh } from 'react-icons/md';
+import { MdArrowBack, MdRefresh } from 'react-icons/md';
 import { useGameSounds } from '../../../hooks/useGameSounds';
 import { speak, stopVoice } from '../../../lib/eventVoice';
 import script from '../../../data/eventScript.json';
@@ -33,11 +33,10 @@ const Cross = () => (
 
 /**
  * The exam paper: rows are marked one by one with a check or a cross, then the verdict is
- * stamped on the sheet. "Skip" jumps to the end for anyone who has seen it before.
+ * stamped on the sheet. The buttons appear after the verdict has been read out.
  */
 export default function ExamSheet({ questions, answers, result, onReplay, onExit }: ExamSheetProps) {
     const rootRef = useRef<HTMLDivElement>(null);
-    const tlRef = useRef<gsap.core.Timeline | null>(null);
     const noteRef = useRef<HTMLSpanElement>(null);
     const [finished, setFinished] = useState(false);
     const sounds = useGameSounds();
@@ -52,13 +51,20 @@ export default function ExamSheet({ questions, answers, result, onReplay, onExit
         const root = rootRef.current;
         if (!root) return;
         const mm = gsap.matchMedia();
+        let alive = true;
+        const announce = () => {
+            const id = passed ? 'examPass' : 'examFail';
+            speak(id, script.lines[id].text).done.then(() => {
+                if (alive) setFinished(true);
+            });
+        };
 
         const showEverything = () => {
             gsap.set(root.querySelectorAll('.mark'), { opacity: 1 });
             gsap.set(root.querySelectorAll('.mark path'), { strokeDashoffset: 0 });
             gsap.set('.stamp', { opacity: 1, scale: 1, rotate: -12 });
             if (noteRef.current) noteRef.current.textContent = note;
-            setFinished(true);
+            announce();
         };
 
         mm.add('(prefers-reduced-motion: reduce)', showEverything);
@@ -67,7 +73,6 @@ export default function ExamSheet({ questions, answers, result, onReplay, onExit
             const rows = gsap.utils.toArray<HTMLElement>('.sheet-row', root);
             const gap = Math.min(1, Math.max(0.35, TARGET_SECONDS / Math.max(1, rows.length)));
             const tl = gsap.timeline({ delay: 0.6 });
-            tlRef.current = tl;
 
             rows.forEach((row) => {
                 const ok = row.dataset.ok === '1';
@@ -113,32 +118,24 @@ export default function ExamSheet({ questions, answers, result, onReplay, onExit
                         gsap.fromTo(root, { x: -9 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.25)' });
                         if (passed) soundsRef.current.playVictory();
                         else soundsRef.current.playIncorrect();
-                        const id = passed ? 'examPass' : 'examFail';
-                        speak(id, script.lines[id].text);
-                        setFinished(true);
+                        announce();
                     },
                 }
             );
 
             return () => {
                 tl.kill();
-                tlRef.current = null;
             };
         });
 
         return () => {
+            alive = false;
             mm.revert();
             stopVoice();
         };
         // The sheet is rebuilt for each result
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [result]);
-
-    const skip = () => {
-        const tl = tlRef.current;
-        if (!tl) return;
-        tl.timeScale(12);
-    };
 
     return (
         <div className="mx-auto w-full max-w-3xl">
@@ -197,13 +194,7 @@ export default function ExamSheet({ questions, answers, result, onReplay, onExit
                 <div className="h-36 sm:h-40" aria-hidden />
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-                {!finished && (
-                    <button type="button" onClick={skip} className="btn btn--ghost">
-                        <MdFastForward className="text-2xl" aria-hidden />
-                        {script.ui.skipAnimation}
-                    </button>
-                )}
+            <div className="mt-8 flex min-h-[4.5rem] flex-wrap items-center justify-center gap-4">
                 {finished && (
                     <>
                         <button type="button" autoFocus onClick={onReplay} className="btn btn--yellow !px-8 !py-4 !text-lg">

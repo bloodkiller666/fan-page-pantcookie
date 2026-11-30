@@ -50,6 +50,7 @@ export default function ExamGame({ onExit }: { onExit: () => void }) {
     const [locked, setLocked] = useState(false);
     const [secondsLeft, setSecondsLeft] = useState(15);
     const [count, setCount] = useState(3);
+    const [rulesHeard, setRulesHeard] = useState(false);
     const [result, setResult] = useState<ExamResult | null>(null);
     const [showExit, setShowExit] = useState(false);
     const [last, setLast] = useState<{ correct: number; total: number } | null>(null);
@@ -124,8 +125,16 @@ export default function ExamGame({ onExit }: { onExit: () => void }) {
     // Rules dialog: its voice line plays when it opens
     useEffect(() => {
         if (phase !== 'rules') return;
+        let alive = true;
+        setRulesHeard(false);
         const handle = speak('examRules', script.lines.examRules.text);
-        return () => handle.stop();
+        handle.done.then(() => {
+            if (alive) setRulesHeard(true);
+        });
+        return () => {
+            alive = false;
+            handle.stop();
+        };
     }, [phase]);
 
     // ---- Starting an attempt ----------------------------------------------------------
@@ -288,13 +297,9 @@ export default function ExamGame({ onExit }: { onExit: () => void }) {
                                 <h2 className="font-display text-[clamp(1.8rem,5vw,3rem)] font-bold uppercase leading-none">{script.ui.examTitle}</h2>
                             </div>
                             <p className="sr-only" aria-live="polite">{script.lines.examIntro.text}</p>
-                            <p aria-hidden className="mt-8 min-h-[9rem] font-display text-[clamp(1.3rem,3vw,2rem)] font-bold leading-[1.2]">
+                            <p aria-hidden className="mt-8 min-h-[9rem] font-display text-[clamp(1.15rem,2.6vw,1.7rem)] font-bold leading-[1.25]">
                                 <span ref={subRef} />
                             </p>
-                            <button type="button" autoFocus onClick={() => { stopVoice(); setPhase('rules'); }} className="btn mt-6">
-                                {script.ui.continue}
-                                <MdArrowForward className="text-2xl" aria-hidden />
-                            </button>
                         </div>
                         <div className="pins" aria-hidden />
                     </div>
@@ -320,10 +325,15 @@ export default function ExamGame({ onExit }: { onExit: () => void }) {
                         {script.ui.lastTry}: {last.correct}/{last.total}
                     </p>
                 )}
-                <button type="button" autoFocus onClick={begin} className="btn mt-6 w-full !py-4 !text-lg">
-                    {script.ui.start}
-                    <MdArrowForward className="text-2xl" aria-hidden />
-                </button>
+                {/* The button appears once the rules have been read out */}
+                <div className="mt-6 min-h-[4.25rem]">
+                    {rulesHeard && (
+                        <button type="button" autoFocus onClick={begin} className="btn w-full !py-4 !text-lg">
+                            {script.ui.start}
+                            <MdArrowForward className="text-2xl" aria-hidden />
+                        </button>
+                    )}
+                </div>
             </GameDialog>
         );
     }

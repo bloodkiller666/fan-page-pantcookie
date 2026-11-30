@@ -14,6 +14,7 @@ export interface VoiceHandle {
 }
 
 let active: VoiceHandle | null = null;
+let current: HTMLAudioElement | null = null;
 
 export const isVoiceMuted = (): boolean => {
     try {
@@ -24,12 +25,14 @@ export const isVoiceMuted = (): boolean => {
 };
 
 export const setVoiceMuted = (muted: boolean) => {
+    // Muting only removes the sound: the line keeps its timing, so it cannot be used to skip
+    if (current) current.muted = muted;
+    if (muted && typeof window !== 'undefined') window.speechSynthesis?.cancel();
     try {
         localStorage.setItem(MUTE_KEY, muted ? '1' : '0');
     } catch {
         /* storage unavailable: the choice just won't persist */
     }
-    if (muted) stopVoice();
 };
 
 export const stopVoice = () => {
@@ -49,10 +52,21 @@ export function speak(id: string, text: string, onDuration?: (ms: number) => voi
     let resolveDone: () => void = () => {};
     const done = new Promise<void>((resolve) => (resolveDone = resolve));
 
+    let watchdog: ReturnType<typeof setTimeout> | undefined;
+    /** Ends the line if the audio stalls and never reports that it finished. */
+    const guard = (ms: number) => {
+        if (watchdog) clearTimeout(watchdog);
+        watchdog = setTimeout(() => {
+            audio?.pause();
+            finish();
+        }, ms);
+    };
+
     const finish = () => {
         if (finished) return;
         finished = true;
         if (timer) clearTimeout(timer);
+        if (watchdog) clearTimeout(watchdog);
         resolveDone();
     };
 
@@ -63,6 +77,8 @@ export function speak(id: string, text: string, onDuration?: (ms: number) => voi
     };
 
     const synth = () => {
+        if (watchdog) clearTimeout(watchdog);
+        if (isVoiceMuted()) return silent();
         const synthesis = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
         if (!synthesis) return silent();
         try {
@@ -72,8 +88,12 @@ export function speak(id: string, text: string, onDuration?: (ms: number) => voi
             const voice = voices.find((v) => /es[-_]MX/i.test(v.lang)) || voices.find((v) => /^es/i.test(v.lang));
             if (voice) utterance.voice = voice;
             utterance.lang = voice?.lang || 'es-MX';
-            utterance.onend = finish;
-            utterance.onerror = finish;
+            // Muting cancels speech and fires these: the timer below ends the line instead
+            const ended = () => {
+                if (!isVoiceMuted()) finish();
+            };
+            utterance.onend = ended;
+            utterance.onerror = ended;
             onDuration?.(estimateMs(text));
             synthesis.speak(utterance);
             // Some browsers never fire onend for blocked speech
@@ -97,20 +117,20 @@ export function speak(id: string, text: string, onDuration?: (ms: number) => voi
     };
     active = handle;
 
-    if (isVoiceMuted()) {
-        silent();
-        return handle;
-    }
-
     let attempt = 0;
     const tryNext = () => {
         if (finished) return;
         if (attempt >= EXTENSIONS.length) return synth();
         const el = new Audio(`/audio/event/${id}.${EXTENSIONS[attempt++]}`);
         audio = el;
+        current = el;
+        el.muted = isVoiceMuted();
+        guard(estimateMs(text) + 10000);
         el.preload = 'auto';
         el.onloadedmetadata = () => {
-            if (Number.isFinite(el.duration)) onDuration?.(el.duration * 1000);
+            if (!Number.isFinite(el.duration)) return;
+            onDuration?.(el.duration * 1000);
+            guard(el.duration * 1000 + 6000);
         };
         el.onended = finish;
         el.onerror = tryNext;

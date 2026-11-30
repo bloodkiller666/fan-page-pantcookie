@@ -1,50 +1,51 @@
 {
-  "_help": "Lines spoken and subtitled during the 18-Dec event. `id` is also the audio file name in public/audio/event (mp3 or wav). Edit the text, then run: npm run audio:event",
+  "_help": "Lines spoken and subtitled during the event. `id` is also the audio file name in public/audio/event. `say` (optional) is what the voice reads when it must differ from the subtitle, to fix pronunciation. Edit, then run: pnpm audio:event",
   "lines": {
     "again": {
-      "text": "¿Tú otra vez? ¿Qué estás haciendo aquí? Se supone que no deberías estar haciendo actividades ni tareas panteriles.",
+      "text": "¿Quién ha entrado al Valparaíso panteril de ShuraHiwa? Se supone que esto entró en una etapa de transición indefinida.",
       "voice": "es-MX-JorgeNeural",
       "rate": "+6%",
       "pitch": "-2Hz"
     },
     "date": {
-      "text": "Oh, espera... ¿es dieciocho de diciembre?",
+      "text": "Espera un momento, identifiqué que la conexión proviene de México. ¿Eres tú, Shura? ¿Ya es 18 de diciembre?",
       "voice": "es-MX-JorgeNeural",
       "rate": "+0%",
       "pitch": "+0Hz"
     },
     "yes": {
-      "text": "Perdón, perdón, perdón. Es que casi no tenemos nada nuevo por acá, excepto una actividad sorpresa para ti, de parte de Salaverde y Log.",
+      "text": "Ok. Está bien. Soy menso y olvidadizo. Pero es que en realidad no tenemos nada nuevo... Oh, espera un segundo. Estoy revisando los logs y esta es la versión 4 y no la 3. ¡Estás de suerte, Shura! Tienes un regalo y una dinámica nueva.",
       "voice": "es-MX-DaliaNeural",
       "rate": "+4%",
       "pitch": "+0Hz"
     },
     "no": {
-      "text": "Entonces no hay nada que ver aquí. Anda, vete a dormir, que el dinero es oro, y con ese dinero les vas a comprar los regalos de Navidad a los pankokis.",
+      "text": "No me gusta arruinarte el día ni ser aguafiestas; pero no hay nada que ver aquí. El lugar está en cuarentena y todo el mundo está en un mantenimiento masivo indefinido. Con mayor seguridad te puedo decir que no hay fecha de cuándo estaremos de vuelta. Da media vuelta en tu motocicleta y regresa a tu lugar feliz.",
       "voice": "es-MX-JorgeNeural",
       "rate": "+8%",
       "pitch": "-4Hz"
     },
     "examIntro": {
-      "text": "Bien, bien. Este es un formulario planteado por Salaverde, armado por Log y ejecutado por bloodkiller. Lo que tienes que hacer es responder las preguntas que se van apareciendo en pantalla.",
+      "text": "Vale. Está bien. Este es un formulario ideado por Salaverde, así que los créditos son para él. Yo (bloodkiller) solo hice realidad esta petición y logré que funcionara. Espero y les guste esta nueva dinámica.",
       "voice": "es-MX-JorgeNeural",
       "rate": "+4%",
       "pitch": "+0Hz"
     },
     "examRules": {
-      "text": "Spoiler: son preguntas dateras sobre ti, los pankokis, la actividad, el stream y más. Tienes quince segundos por cada una. Suerte.",
+      "text": "Las reglas son sencillas: imagina que estás haciendo tu posgrado y que tienes que rendir un examen final. Las preguntas se centran en datos tuyos como streamer y vtuber desde 2023 al 2026. Tienes 15 segundos para responder. Que la Rosa de Guadalupe te ilumine y te acompañe.",
       "voice": "es-MX-DaliaNeural",
       "rate": "+6%",
-      "pitch": "+0Hz"
+      "pitch": "+0Hz",
+      "say": "Las reglas son sencillas: imagina que estás haciendo tu posgrado y que tienes que rendir un examen final. Las preguntas se centran en datos tuyos como streamer y vi-tuber desde 2023 al 2026. Tienes 15 segundos para responder. Que la Rosa de Guadalupe te ilumine y te acompañe."
     },
     "examPass": {
-      "text": "¡Aprobado! Hasta Salaverde se sorprendió.",
+      "text": "¡Aprobado! Lo hiciste estupendo, ShuraHiwa. ¿Quién decía que los gatos no podían graduarse de doctorada?",
       "voice": "es-MX-DaliaNeural",
       "rate": "+8%",
       "pitch": "+2Hz"
     },
     "examFail": {
-      "text": "Reprobado. Pero tranquilo, puedes volver a intentarlo. Los pankokis de verdad no se rinden.",
+      "text": "Reprobado. Alguien no logró estudiar muy bien anoche, pero no te preocupes, que puedes intentarlo otra vez picándole al botón. ¿Te darías por vencida?",
       "voice": "es-MX-JorgeNeural",
       "rate": "+4%",
       "pitch": "-3Hz"
@@ -57,7 +58,6 @@
     "no": "No",
     "continue": "Continuar",
     "mistake": "Me equivoqué",
-    "skip": "Saltar voz",
     "mute": "Silenciar voz",
     "unmute": "Activar voz",
     "closedTitle": "Zona cerrada",
@@ -92,7 +92,6 @@
     "yourAnswer": "Tu respuesta",
     "noAnswer": "Sin respuesta",
     "lastTry": "Tu último intento",
-    "skipAnimation": "Saltar animación",
     "play": "Jugar"
   }
 }

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { gsap } from 'gsap';
-import { MdArrowForward, MdSkipNext, MdVolumeOff, MdVolumeUp } from 'react-icons/md';
+import { MdArrowForward, MdVolumeOff, MdVolumeUp } from 'react-icons/md';
 import { EVENT } from '../../lib/event';
 import { useEvent } from '../../lib/useEvent';
 import { isVoiceMuted, setVoiceMuted, speak, stopVoice, VoiceHandle } from '../../lib/eventVoice';
@@ -27,7 +27,6 @@ export default function EventGate() {
 
     const [step, setStep] = useState<Step>('off');
     const [muted, setMuted] = useState(false);
-    const [canRetry, setCanRetry] = useState(false);
     const [speaking, setSpeaking] = useState(false);
 
     const subRef = useRef<HTMLSpanElement>(null);
@@ -109,15 +108,10 @@ export default function EventGate() {
     const goTo = useCallback(
         (next: Step) => {
             setStep(next);
-            setCanRetry(false);
             if (next === 'again') play('again', () => goTo('date'));
             if (next === 'date') play('date');
             if (next === 'yes') play('yes');
-            if (next === 'no') {
-                play('no');
-                // Never a dead end: after a moment there is a way back
-                window.setTimeout(() => setCanRetry(true), 4500);
-            }
+            if (next === 'no') play('no');
         },
         [play]
     );
@@ -153,32 +147,23 @@ export default function EventGate() {
         setVoiceMuted(next);
     };
 
-    const skipVoice = () => {
-        voiceRef.current?.stop();
-    };
-
     if (step === 'off') return null;
 
     const lineId: LineId | null = step === 'again' || step === 'date' || step === 'yes' || step === 'no' ? step : null;
     const fullText = lineId ? script.lines[lineId].text : '';
 
     return (
-        <div className="fixed inset-0 z-[13000] flex items-center justify-center overflow-y-auto bg-[#180917] p-4 text-[#fde0f6] [--line:#fde0f6] [--shadow:var(--pink)]" role="dialog" aria-modal="true" aria-label="Evento">
+        <div className="fixed inset-0 z-[13000] flex overflow-y-auto bg-[#180917] px-4 py-20 text-[#fde0f6] [--line:#fde0f6] [--shadow:var(--pink)]" role="dialog" aria-modal="true" aria-label="Evento">
             <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.12]" style={{ backgroundImage: 'radial-gradient(#fde0f6 1.4px, transparent 1.6px)', backgroundSize: '16px 16px' }} />
 
             {/* Voice controls */}
             <div className="absolute right-4 top-4 z-10 flex gap-3">
-                {lineId && speaking && (
-                    <button type="button" onClick={skipVoice} aria-label={script.ui.skip} title={script.ui.skip} className="flex h-12 w-12 items-center justify-center border-[3px] border-[var(--line)] bg-[#261325] hover:bg-[var(--yellow)] hover:text-[var(--ink)]">
-                        <MdSkipNext className="text-2xl" />
-                    </button>
-                )}
                 <button type="button" onClick={toggleMute} aria-pressed={muted} aria-label={muted ? script.ui.unmute : script.ui.mute} title={muted ? script.ui.unmute : script.ui.mute} className="flex h-12 w-12 items-center justify-center border-[3px] border-[var(--line)] bg-[#261325] hover:bg-[var(--yellow)] hover:text-[var(--ink)]">
                     {muted ? <MdVolumeOff className="text-2xl" /> : <MdVolumeUp className="text-2xl" />}
                 </button>
             </div>
 
-            <div ref={panelRef} className="relative w-full max-w-2xl">
+            <div ref={panelRef} className="relative m-auto w-full max-w-2xl">
                 <div className="cart-shell">
                     <div className="cart">
                         <div className="cart__face bg-[#261325] p-6 text-[#fde0f6] sm:p-10" style={{ background: '#261325' }}>
@@ -207,30 +192,25 @@ export default function EventGate() {
                                 <div className="mt-8">
                                     {/* Typed subtitle for the eye, full text for screen readers */}
                                     <p className="sr-only" aria-live="polite">{fullText}</p>
-                                    <p aria-hidden className="min-h-[7.5rem] font-display text-[clamp(1.4rem,3.4vw,2.2rem)] font-bold leading-[1.15]">
+                                    <p aria-hidden className="min-h-[7.5rem] font-display text-[clamp(1.15rem,2.8vw,1.8rem)] font-bold leading-[1.25]">
                                         <span ref={subRef} />
                                     </p>
 
                                     <div className="mt-8 flex flex-wrap gap-4">
-                                        {step === 'date' && (
+                                        {/* Choices appear once the line has been heard in full */}
+                                        {!speaking && step === 'date' && (
                                             <>
                                                 <button type="button" autoFocus onClick={() => goTo('yes')} className="btn btn--cyan !px-10 !py-4 !text-xl [--line:var(--ink)] [--shadow:var(--pink)]">{script.ui.yes}</button>
                                                 <button type="button" onClick={() => goTo('no')} className="btn !px-10 !py-4 !text-xl [--line:var(--ink)] [--shadow:#fde0f6]">{script.ui.no}</button>
                                             </>
                                         )}
-                                        {step === 'again' && (
-                                            <button type="button" autoFocus onClick={() => { voiceRef.current?.stop(); goTo('date'); }} className="btn btn--ghost [--line:#fde0f6]">
-                                                {script.ui.continue}
-                                                <MdArrowForward className="text-2xl" aria-hidden />
-                                            </button>
-                                        )}
-                                        {step === 'yes' && (
+                                        {!speaking && step === 'yes' && (
                                             <button type="button" autoFocus onClick={finishAndGo} className="btn btn--yellow !px-8 !py-4 !text-xl [--line:var(--ink)] [--shadow:var(--pink)]">
                                                 {script.ui.continue}
                                                 <MdArrowForward className="text-2xl" aria-hidden />
                                             </button>
                                         )}
-                                        {step === 'no' && canRetry && (
+                                        {!speaking && step === 'no' && (
                                             <button type="button" autoFocus onClick={() => goTo('date')} className="btn btn--ghost [--line:#fde0f6]">
                                                 {script.ui.mistake}
                                             </button>
