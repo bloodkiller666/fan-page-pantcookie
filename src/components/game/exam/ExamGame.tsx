@@ -1,12 +1,12 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { gsap } from 'gsap';
 import { MdArrowBack, MdArrowForward, MdCheck, MdLogout, MdRefresh } from 'react-icons/md';
 import GameDialog from '../GameDialog';
 import ConfirmDialog from '../ConfirmDialog';
 import { Countdown } from '../trivia/Pickers';
 import { useGameSounds } from '../../../hooks/useGameSounds';
 import { speak, stopVoice } from '../../../lib/eventVoice';
+import { typewriter } from '../../../lib/typewriter';
 import script from '../../../data/eventScript.json';
 import ExamSheet from './ExamSheet';
 import type { ExamAnswers, ExamResult, ExamStart } from './types';
@@ -16,6 +16,25 @@ type Phase = 'intro' | 'rules' | 'loading' | 'countdown' | 'question' | 'grading
 const LOGO = 'https://pub-bdbaaa8e6a3e405c965b621a6503229c.r2.dev/Shura%20HiwaLogo%206.png';
 const LAST_KEY = 'examen_ultimo';
 const KEYS = 'abcd1234';
+/** Ids of the questions already asked in this browser, oldest first, so new attempts bring others. */
+const SEEN_KEY = 'examen_vistas';
+
+const readSeen = (): string[] => {
+    try {
+        const ids = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]');
+        return Array.isArray(ids) ? ids.filter((id) => typeof id === 'string') : [];
+    } catch {
+        return [];
+    }
+};
+
+const markSeen = (ids: string[]) => {
+    try {
+        localStorage.setItem(SEEN_KEY, JSON.stringify([...readSeen().filter((id) => !ids.includes(id)), ...ids].slice(-500)));
+    } catch {
+        /* without storage each draw is simply random */
+    }
+};
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -62,7 +81,7 @@ export default function ExamGame({ onExit }: { onExit: () => void }) {
     const startPromise = useRef<Promise<ExamStart> | null>(null);
     const subRef = useRef<HTMLSpanElement>(null);
     const barRef = useRef<HTMLDivElement>(null);
-    const typeRef = useRef<gsap.core.Tween | null>(null);
+    const typeRef = useRef<ReturnType<typeof typewriter> | null>(null);
     const runRef = useRef(0);
 
     const question = exam?.questions[index];
@@ -70,7 +89,7 @@ export default function ExamGame({ onExit }: { onExit: () => void }) {
 
     // ---- Loading the exam -------------------------------------------------------------
     const fetchExam = useCallback(() => {
-        const p = postJson<ExamStart>('/api/exam/start', {}, 3);
+        const p = postJson<ExamStart>('/api/exam/start', { seen: readSeen() }, 3);
         startPromise.current = p;
         p.catch(() => {});
         return p;
@@ -99,16 +118,8 @@ export default function ExamGame({ onExit }: { onExit: () => void }) {
             el.textContent = text;
             return;
         }
-        const proxy = { n: 0 };
-        el.textContent = '';
-        typeRef.current = gsap.to(proxy, {
-            n: text.length,
-            duration: Math.max(0.8, (ms * 0.85) / 1000),
-            ease: 'none',
-            onUpdate: () => {
-                el.textContent = text.slice(0, Math.round(proxy.n));
-            },
-        });
+        // Finish a little before the voice does, so the text is complete while it is still talking
+        typeRef.current = typewriter(el, text, Math.max(800, ms * 0.85));
     }, []);
 
     useEffect(() => {
@@ -145,6 +156,8 @@ export default function ExamGame({ onExit }: { onExit: () => void }) {
             const data = await (startPromise.current ?? fetchExam());
             answersRef.current = {};
             selectedRef.current = [];
+            // Counted as asked from here: leaving or reloading ends the attempt and the next one brings others
+            markSeen(data.questions.map((q) => q.id));
             setExam(data);
             setIndex(0);
             setSelected([]);

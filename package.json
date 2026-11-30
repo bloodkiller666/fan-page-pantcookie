@@ -5,6 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@12.23.0",
   "scripts": {
+    "exam:db": "node --env-file-if-exists=.env.local scripts/seed-exam.mjs",
     "dev": "next dev",
     "build": "next build",
     "exam:encode": "node scripts/encode-exam.mjs",
@@ -21,6 +22,7 @@
     "@cloudinary/url-gen": "^1.22.0",
     "@gsap/react": "^2.1.2",
     "@hackernoon/pixel-icon-library": "^1.1.0",
+    "@neondatabase/serverless": "^1.2.2",
     "@supabase/supabase-js": "^2.97.0",
     "@types/dompurify": "^3.0.5",
     "country-flag-icons": "^1.6.16",

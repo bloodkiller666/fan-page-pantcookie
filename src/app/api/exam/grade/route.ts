@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getIP, rateLimit } from '@/utils/rateLimit';
-import { loadExam, readTicket } from '@/server/exam/exam';
+import { readTicket } from '@/server/exam/exam';
+import { findQuestions } from '@/server/exam/store';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,13 +28,13 @@ export async function POST(req: Request) {
         const ticket = await readTicket(parsed.data.token);
         if (!ticket) return NextResponse.json({ error: 'invalid_token' }, { status: 400 });
 
-        const exam = loadExam();
+        const { settings, questions } = await findQuestions(ticket.order);
 
         // A real attempt cannot take much longer than its questions allow
-        const maxMs = ticket.order.length * (exam.secondsPerQuestion + 4) * 1000 + 60_000;
+        const maxMs = ticket.order.length * (settings.secondsPerQuestion + 4) * 1000 + 60_000;
         if (Date.now() - ticket.startedAt > maxMs) return NextResponse.json({ error: 'expired' }, { status: 400 });
 
-        const byId = new Map(exam.questions.map((q) => [q.id, q]));
+        const byId = new Map(questions.map((q) => [q.id, q]));
         const results = ticket.order.map((id) => {
             const q = byId.get(id);
             const valid = new Set(q?.options.map((o) => o.id) ?? []);
@@ -46,7 +47,7 @@ export async function POST(req: Request) {
 
         const correctCount = results.filter((r) => r.correct).length;
         const total = results.length;
-        const passed = total > 0 && correctCount / total >= exam.passMinRatio;
+        const passed = total > 0 && correctCount / total >= settings.passMinRatio;
 
         return NextResponse.json({ results, correctCount, total, passed }, { headers: { 'Cache-Control': 'no-store' } });
     } catch (error) {

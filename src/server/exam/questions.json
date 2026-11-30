@@ -1,6 +1,7 @@
 {
   "secondsPerQuestion": 15,
   "passMinRatio": 0.5,
+  "questionsPerRun": 20,
   "questions": [
     {
       "id": "ejemplo-debut",

@@ -6,6 +6,7 @@ import { MdArrowForward, MdVolumeOff, MdVolumeUp } from 'react-icons/md';
 import { EVENT } from '../../lib/event';
 import { useEvent } from '../../lib/useEvent';
 import { isVoiceMuted, setVoiceMuted, speak, stopVoice, VoiceHandle } from '../../lib/eventVoice';
+import { typewriter } from '../../lib/typewriter';
 import { useTransition } from '../../context/TransitionContext';
 import script from '../../data/eventScript.json';
 
@@ -33,7 +34,7 @@ export default function EventGate() {
     const panelRef = useRef<HTMLDivElement>(null);
     const voiceRef = useRef<VoiceHandle | null>(null);
     const runRef = useRef(0);
-    const typeRef = useRef<gsap.core.Tween | null>(null);
+    const typeRef = useRef<ReturnType<typeof typewriter> | null>(null);
 
     // Decide whether to show the intro (once per browser, never on admin/legal/closed pages)
     useEffect(() => {
@@ -76,17 +77,8 @@ export default function EventGate() {
             el.textContent = text;
             return;
         }
-        const proxy = { n: 0 };
-        el.textContent = '';
         // Finish a little before the voice does, so the text is complete while it is still talking
-        typeRef.current = gsap.to(proxy, {
-            n: text.length,
-            duration: Math.max(0.8, (ms * 0.85) / 1000),
-            ease: 'none',
-            onUpdate: () => {
-                el.textContent = text.slice(0, Math.round(proxy.n));
-            },
-        });
+        typeRef.current = typewriter(el, text, Math.max(800, ms * 0.85));
     }, []);
 
     const play = useCallback(

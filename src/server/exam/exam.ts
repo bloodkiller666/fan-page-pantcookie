@@ -9,8 +9,8 @@ import { Exam, examSchema } from './schema';
  * and the signed token below never carries the key, so it is not in the browser bundle,
  * the network tab or the page source.
  *
- * To keep the key out of the repository too, set EXAM_JSON_BASE64 (the same JSON, base64-encoded)
- * in the host's environment variables: it takes priority over questions.json.
+ * To keep the key out of the repository too, load the questions into the database (store.ts) or set
+ * EXAM_JSON_BASE64 (the same JSON, base64-encoded), which takes priority over questions.json.
  */
 let cached: Exam | null = null;
 
@@ -24,13 +24,14 @@ export function loadExam(): Exam {
 
 /**
  * Signing key for the attempt ticket. EXAM_TOKEN_SECRET is optional: without it the key is derived
- * from the exam itself, so the game needs no environment variables and every server instance agrees.
- * The ticket only fixes question order and start time; grading never reveals the answers.
+ * from DATABASE_URL (a server secret) or, without a database, from the exam itself, so every server
+ * instance agrees. The ticket only fixes question order and start time; grading never reveals answers.
  */
 const secret = () => {
     const value = process.env.EXAM_TOKEN_SECRET;
     if (value && value.length >= 32) return new TextEncoder().encode(value);
-    return new Uint8Array(createHash('sha256').update(`exam-ticket:${JSON.stringify(loadExam())}`).digest());
+    const seed = process.env.DATABASE_URL || JSON.stringify(loadExam());
+    return new Uint8Array(createHash('sha256').update(`exam-ticket:${seed}`).digest());
 };
 
 export interface ExamTicket {
@@ -55,13 +56,4 @@ export async function readTicket(token: string): Promise<ExamTicket | null> {
     } catch {
         return null;
     }
-}
-
-export function shuffle<T>(items: readonly T[]): T[] {
-    const out = [...items];
-    for (let i = out.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [out[i], out[j]] = [out[j], out[i]];
-    }
-    return out;
 }

@@ -1,18 +1,24 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { getIP, rateLimit } from '@/utils/rateLimit';
-import { loadExam, shuffle, signTicket } from '@/server/exam/exam';
+import { signTicket } from '@/server/exam/exam';
+import { shuffle } from '@/server/exam/shuffle';
+import { drawAttempt } from '@/server/exam/store';
 
 export const dynamic = 'force-dynamic';
 
-/** Starts an attempt: returns the questions WITHOUT the answer key, in a fresh random order. */
+// Ids this browser has already been asked, oldest first. Optional: a bad list is simply ignored.
+const bodySchema = z.object({ seen: z.array(z.string().max(32)).max(500).default([]) }).catch({ seen: [] });
+
+/** Starts an attempt: returns a random draw of questions WITHOUT the answer key. */
 export async function POST(req: Request) {
     if (!rateLimit(`exam-start:${getIP(req)}`, 30, 60_000).success) {
         return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
     }
 
     try {
-        const exam = loadExam();
-        const picked = shuffle(exam.questions).slice(0, exam.questionsPerRun ?? exam.questions.length);
+        const { seen } = bodySchema.parse(await req.json().catch(() => null));
+        const { settings, questions: picked } = await drawAttempt(seen);
 
         const questions = picked.map((q) => ({
             id: q.id,
@@ -25,7 +31,7 @@ export async function POST(req: Request) {
         const token = await signTicket({ order: questions.map((q) => q.id), startedAt: Date.now() });
 
         return NextResponse.json(
-            { token, secondsPerQuestion: exam.secondsPerQuestion, questions },
+            { token, secondsPerQuestion: settings.secondsPerQuestion, questions },
             { headers: { 'Cache-Control': 'no-store' } }
         );
     } catch (error) {
