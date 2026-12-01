@@ -5,6 +5,7 @@ import { MdArrowBack, MdCheck, MdClose, MdDownload, MdRefresh } from 'react-icon
 import { useGameSounds } from '../../../hooks/useGameSounds';
 import { speak, stopVoice } from '../../../lib/eventVoice';
 import script from '../../../data/eventScript.json';
+import { buildBadge } from './badge';
 import { NAME_MAX, buildCertificate, cleanName, downloadPng, downloadSvg } from './certificate';
 import type { ExamAnswers, ExamQuestion, ExamResult } from './types';
 
@@ -56,6 +57,8 @@ export default function ExamSheet({ questions, answers, result, onReplay, onExit
         () => buildCertificate({ name, correct: result.correctCount, total: result.total, date: dateLabel }),
         [name, result, dateLabel]
     );
+    const badge = useMemo(() => buildBadge({ correct: result.correctCount, total: result.total }), [result]);
+    const [badgeFailed, setBadgeFailed] = useState(false);
     const textOf = (q: ExamQuestion, ids: string[]) => ids.map((id) => q.options.find((o) => o.id === id)?.text).filter(Boolean) as string[];
     const passed = result.passed;
     const note = `${result.correctCount}/${result.total}`;
@@ -251,10 +254,33 @@ export default function ExamSheet({ questions, answers, result, onReplay, onExit
                             {pngFailed && <p role="alert" className="mt-3 text-base font-semibold text-[var(--pink)]">{script.ui.certError}</p>}
                         </section>
                     ) : (
-                        <p className="border-[3px] border-[var(--line)] bg-[var(--yellow)] p-4 text-lg font-semibold leading-snug text-[#180917] shadow-[6px_6px_0_var(--shadow)]">
-                            <span className="block font-display text-sm font-bold uppercase tracking-[0.12em]">{script.ui.failTitle}</span>
-                            {failNote}
-                        </p>
+                        <section aria-labelledby="badge-title" className="border-[3px] border-[var(--line)] bg-[var(--surface)] p-4 shadow-[7px_7px_0_var(--shadow)] sm:p-6">
+                            <h3 id="badge-title" className="font-display text-2xl font-bold uppercase leading-none">{script.ui.badgeTitle}</h3>
+                            <p className="mt-3 border-[3px] border-[var(--line)] bg-[var(--yellow)] p-3 text-base font-semibold leading-snug text-[#180917]">
+                                <span className="block font-display text-xs font-bold uppercase tracking-[0.12em]">{script.ui.failTitle}</span>
+                                {failNote}
+                            </p>
+                            {/* Shown as SVG (light, sharp); the download is a real PNG made from it */}
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(badge)}
+                                alt={'Insignia: Estudiante de Kinder, nota ' + note}
+                                width={1000}
+                                height={1000}
+                                className="mx-auto mt-5 h-auto w-full max-w-sm"
+                            />
+                            <div className="mt-5 flex flex-wrap gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => downloadPng(badge, '', { width: 1000, height: 1000, prefix: 'insignia-estudiante-de-kinder' }).then(() => setBadgeFailed(false)).catch(() => setBadgeFailed(true))}
+                                    className="btn btn--yellow !min-h-12 !px-5 !py-3"
+                                >
+                                    <MdDownload className="text-2xl" aria-hidden />
+                                    {script.ui.badgePng}
+                                </button>
+                            </div>
+                            {badgeFailed && <p role="alert" className="mt-3 text-base font-semibold text-[var(--pink)]">{script.ui.certError}</p>}
+                        </section>
                     )}
 
                     <section aria-labelledby="review-title">

@@ -103,8 +103,10 @@
     "certNamePlaceholder": "Estudiante panteril",
     "certSvg": "Descargar SVG",
     "certPng": "Descargar PNG",
-    "certError": "No pudimos crear la imagen PNG. Prueba con el SVG.",
-    "failTitle": "Excusa del día"
+    "certError": "No pudimos crear la imagen PNG. Inténtalo de nuevo.",
+    "failTitle": "Excusa del día",
+    "badgeTitle": "Tu insignia",
+    "badgePng": "Descargar insignia (PNG)"
   },
   "failNotes": [
     "El perro se comió tu tarea. Pero era un perro panteril, así que se entiende.",

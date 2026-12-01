@@ -82,7 +82,7 @@ export function downloadSvg(svg: string, name: string) {
 }
 
 /** PNG copy, for sites that do not accept SVG: drawn from the same SVG on demand. */
-export async function downloadPng(svg: string, name: string) {
+export async function downloadPng(svg: string, name: string, opts: { width?: number; height?: number; prefix?: string } = {}) {
     const img = new Image();
     const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     await new Promise<void>((resolve, reject) => {
@@ -91,14 +91,14 @@ export async function downloadPng(svg: string, name: string) {
         img.src = src;
     });
     const canvas = document.createElement('canvas');
-    canvas.width = 1800;
-    canvas.height = 1275;
+    canvas.width = opts.width ?? 1800;
+    canvas.height = opts.height ?? 1275;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('canvas');
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!blob) throw new Error('png');
     const url = URL.createObjectURL(blob);
-    triggerDownload(url, `certificado-${fileSlug(name)}.png`);
+    triggerDownload(url, opts.prefix ? `${opts.prefix}.png` : `certificado-${fileSlug(name)}.png`);
     setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
