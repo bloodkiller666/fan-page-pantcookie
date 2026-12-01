@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import Image from 'next/image';
 import { MdFavorite } from 'react-icons/md';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTransition } from '../../context/TransitionContext';
@@ -37,8 +38,7 @@ const Footer = () => {
             <div className="mx-auto grid max-w-[1400px] gap-12 px-4 py-14 sm:px-6 md:grid-cols-[1.6fr_1fr_1fr]">
                 <div className="flex gap-5">
                     <span className="block h-20 w-20 shrink-0 overflow-hidden border-[3px] border-[var(--ink)] bg-[var(--yellow)] shadow-[5px_5px_0_var(--ink)]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={LOGO} alt="" className="h-full w-full object-cover" />
+                        <Image src={LOGO} alt="" width={160} height={160} sizes="160px" className="h-full w-full object-cover" />
                     </span>
                     <div>
                         <h2 className="font-display text-2xl font-bold uppercase leading-tight sm:text-3xl">{t('footer.thanks')}</h2>

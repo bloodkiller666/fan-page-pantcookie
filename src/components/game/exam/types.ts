@@ -17,7 +17,8 @@ export interface ExamStart {
 }
 
 export interface ExamResult {
-    results: { id: string; correct: boolean; picked: string[] }[];
+    /** `answer` (the right option ids) only comes for missed questions */
+    results: { id: string; correct: boolean; picked: string[]; answer?: string[] }[];
     correctCount: number;
     total: number;
     passed: boolean;

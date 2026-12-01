@@ -13,6 +13,46 @@ export interface VoiceHandle {
     stop: () => void;
 }
 
+/** Lines already downloaded, as blob URLs: playing them needs no network, wherever the visitor is. */
+const preloaded = new Map<string, string>();
+const loading = new Map<string, Promise<void>>();
+
+type NetworkInfo = { saveData?: boolean; effectiveType?: string };
+
+/** Skips the download for people who asked to save data or are on a very slow link. */
+const shouldPreload = (): boolean => {
+    const net = (navigator as Navigator & { connection?: NetworkInfo }).connection;
+    if (net?.saveData) return false;
+    return !(net?.effectiveType && /^(slow-2g|2g)$/.test(net.effectiveType));
+};
+
+/**
+ * Downloads voice lines in the background, one at a time and at low priority, so they never compete
+ * with the page itself. Failing is fine: `speak` then streams the file (or falls back) as usual.
+ */
+export function preloadVoice(ids: string[]): void {
+    if (typeof window === 'undefined' || !shouldPreload()) return;
+    const run = async () => {
+        for (const id of ids) {
+            if (preloaded.has(id)) continue;
+            let job = loading.get(id);
+            if (!job) {
+                job = fetch(`/audio/event/${id}.mp3`, { priority: 'low' } as RequestInit)
+                    .then(async (res) => {
+                        if (res.ok) preloaded.set(id, URL.createObjectURL(await res.blob()));
+                    })
+                    .catch(() => {})
+                    .finally(() => loading.delete(id));
+                loading.set(id, job);
+            }
+            await job;
+        }
+    };
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+    if (idle) idle(run, { timeout: 3000 });
+    else setTimeout(run, 800);
+}
+
 let active: VoiceHandle | null = null;
 let current: HTMLAudioElement | null = null;
 
@@ -121,7 +161,8 @@ export function speak(id: string, text: string, onDuration?: (ms: number) => voi
     const tryNext = () => {
         if (finished) return;
         if (attempt >= EXTENSIONS.length) return synth();
-        const el = new Audio(`/audio/event/${id}.${EXTENSIONS[attempt++]}`);
+        const ext = EXTENSIONS[attempt++];
+        const el = new Audio((ext === 'mp3' && preloaded.get(id)) || `/audio/event/${id}.${ext}`);
         audio = el;
         current = el;
         el.muted = isVoiceMuted();

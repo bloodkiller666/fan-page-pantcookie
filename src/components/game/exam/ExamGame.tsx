@@ -1,11 +1,12 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MdArrowBack, MdArrowForward, MdCheck, MdLogout, MdRefresh } from 'react-icons/md';
+import Image from 'next/image';
 import GameDialog from '../GameDialog';
 import ConfirmDialog from '../ConfirmDialog';
 import { Countdown } from '../trivia/Pickers';
 import { useGameSounds } from '../../../hooks/useGameSounds';
-import { speak, stopVoice } from '../../../lib/eventVoice';
+import { preloadVoice, speak, stopVoice } from '../../../lib/eventVoice';
 import { typewriter } from '../../../lib/typewriter';
 import script from '../../../data/eventScript.json';
 import ExamSheet from './ExamSheet';
@@ -97,6 +98,8 @@ export default function ExamGame({ onExit }: { onExit: () => void }) {
 
     useEffect(() => {
         fetchExam();
+        // The intro is already playing; the rest of the lines download quietly while the player reads
+        preloadVoice(['examRules', 'examPass', 'examFail']);
         try {
             const raw = localStorage.getItem(LAST_KEY);
             if (raw) setLast(JSON.parse(raw));
@@ -304,8 +307,7 @@ export default function ExamGame({ onExit }: { onExit: () => void }) {
                         <div className="cart__face p-6 sm:p-10">
                             <div className="flex items-center gap-5">
                                 <span className="block h-20 w-20 shrink-0 overflow-hidden border-[3px] border-[var(--line)] bg-[var(--pink)] shadow-[5px_5px_0_var(--shadow)]">
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={LOGO} alt="" className="h-full w-full object-cover" />
+                                    <Image src={LOGO} alt="" width={80} height={80} sizes="80px" priority className="h-full w-full object-cover" />
                                 </span>
                                 <h2 className="font-display text-[clamp(1.8rem,5vw,3rem)] font-bold uppercase leading-none">{script.ui.examTitle}</h2>
                             </div>
@@ -323,7 +325,9 @@ export default function ExamGame({ onExit }: { onExit: () => void }) {
 
     if (phase === 'rules') {
         return (
-            <GameDialog open title={script.ui.spoiler} tone="yellow" wide>
+            <GameDialog open title={script.ui.rulesTitle} tone="yellow" wide>
+                {/* Same wording as the examRules voice line: change both together */}
+                <p className="mb-4 font-display text-xl font-bold uppercase tracking-[0.04em]">{script.ui.rulesIntro}</p>
                 <ul className="space-y-4">
                     {script.ui.rules.map((rule) => (
                         <li key={rule} className="flex gap-3 text-lg font-semibold leading-snug">
@@ -332,6 +336,7 @@ export default function ExamGame({ onExit }: { onExit: () => void }) {
                         </li>
                     ))}
                 </ul>
+                <p className="mt-5 text-lg font-semibold leading-snug">{script.ui.rulesBlessing}</p>
                 <p className="mt-6 border-t-[3px] border-[var(--line)] pt-4 text-base font-medium text-[var(--muted)]">{script.ui.rulesFooter}</p>
                 {last && (
                     <p className="mt-3 font-display text-sm font-bold uppercase tracking-[0.1em]">
@@ -387,12 +392,12 @@ export default function ExamGame({ onExit }: { onExit: () => void }) {
     if (phase !== 'question' || !question) return null;
 
     return (
-        <div className="mx-auto flex max-w-3xl flex-col gap-8">
+        <div className="mx-auto flex max-w-3xl flex-col gap-4 sm:gap-8">
             {/* HUD */}
             <div className="cart-shell">
                 <div className="cart">
-                    <div className="cart__face p-5">
-                        <div className="flex items-center justify-between gap-4">
+                    <div className="cart__face p-3 sm:p-5">
+                        <div className="flex items-center justify-between gap-3 sm:gap-4">
                             <p className="score text-lg">
                                 {String(index + 1).padStart(2, '0')}
                                 <span className="text-[var(--muted)]">/{String(total).padStart(2, '0')}</span>
@@ -405,8 +410,8 @@ export default function ExamGame({ onExit }: { onExit: () => void }) {
                                 <span className="hidden sm:inline">{script.ui.backToGames}</span>
                             </button>
                         </div>
-                        <div ref={barRef} className={`hud-bar mt-4 ${urgent ? '' : 'hud-bar--yellow'}`} style={{ ['--v' as string]: 100 }} />
-                        <ul className="mt-4 flex gap-1.5" aria-hidden>
+                        <div ref={barRef} className={`hud-bar mt-3 sm:mt-4 ${urgent ? '' : 'hud-bar--yellow'}`} style={{ ['--v' as string]: 100 }} />
+                        <ul className="mt-4 hidden gap-1.5 sm:flex" aria-hidden>
                             {Array.from({ length: total }).map((_, i) => (
                                 <li key={i} className={`h-2 flex-1 border-2 border-[var(--line)] ${i < index ? 'bg-[var(--cyan)]' : i === index ? 'bg-[var(--yellow)]' : 'bg-transparent'}`} />
                             ))}
@@ -419,14 +424,14 @@ export default function ExamGame({ onExit }: { onExit: () => void }) {
             <div key={question.id} className="exam-q">
                 <div className="cart-shell">
                     <div className="cart">
-                        <div className="cart__face px-6 py-10 text-center sm:px-10 sm:py-14">
-                            <h2 className="font-display text-[clamp(1.5rem,3.6vw,2.6rem)] font-bold leading-[1.1]">{question.text.replace(/^EJEMPLO\.\s*/, '')}</h2>
-                            {question.multiple && <p className="tag tag--blue mx-auto mt-6 animate-pulse">{script.ui.pickMany}</p>}
+                        <div className="cart__face px-4 py-5 text-center sm:px-10 sm:py-14">
+                            <h2 className="font-display text-[clamp(1.25rem,3.6vw,2.6rem)] font-bold leading-[1.1]">{question.text.replace(/^EJEMPLO\.\s*/, '')}</h2>
+                            {question.multiple && <p className="tag tag--blue mx-auto mt-3 animate-pulse sm:mt-6">{script.ui.pickMany}</p>}
                         </div>
                     </div>
                 </div>
 
-                <ul className="mt-8 grid gap-6 sm:grid-cols-2">
+                <ul className="mt-4 grid gap-3 sm:mt-8 sm:gap-6 sm:grid-cols-2">
                     {question.options.map((option, i) => {
                         const on = selected.includes(option.id);
                         return (
@@ -436,14 +441,14 @@ export default function ExamGame({ onExit }: { onExit: () => void }) {
                                     aria-pressed={on}
                                     disabled={locked}
                                     onClick={() => choose(option.id)}
-                                    className={`flex min-h-[4.5rem] w-full items-stretch border-[3px] border-[var(--line)] text-left shadow-[5px_5px_0_var(--shadow)] transition-[transform,box-shadow] duration-150 ${
+                                    className={`flex min-h-14 w-full items-stretch sm:min-h-[4.5rem] border-[3px] border-[var(--line)] text-left shadow-[5px_5px_0_var(--shadow)] transition-[transform,box-shadow] duration-150 ${
                                         on ? 'bg-[var(--yellow)] text-[var(--ink)]' : 'bg-[var(--surface)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[7px_7px_0_var(--shadow)]'
                                     } ${locked && !on ? 'opacity-50' : ''}`}
                                 >
-                                    <span className="score flex w-14 shrink-0 items-center justify-center border-r-[3px] border-[var(--line)] text-xs">
+                                    <span className="score flex w-11 shrink-0 sm:w-14 items-center justify-center border-r-[3px] border-[var(--line)] text-xs">
                                         {on ? <MdCheck className="text-2xl" aria-hidden /> : String.fromCharCode(65 + i)}
                                     </span>
-                                    <span className="flex flex-1 items-center px-4 py-3 font-display text-lg font-bold leading-tight">{option.text}</span>
+                                    <span className="flex flex-1 items-center px-3 py-2 font-display text-base font-bold leading-tight sm:px-4 sm:py-3 sm:text-lg">{option.text}</span>
                                 </button>
                             </li>
                         );
@@ -451,7 +456,7 @@ export default function ExamGame({ onExit }: { onExit: () => void }) {
                 </ul>
 
                 {question.multiple && (
-                    <div className="mt-8 flex justify-end">
+                    <div className="mt-4 flex justify-end sm:mt-8">
                         <button type="button" onClick={commit} disabled={selected.length === 0 || locked} className="btn btn--yellow !px-8 !py-4">
                             {script.ui.confirm}
                             <MdArrowForward className="text-2xl" aria-hidden />

@@ -69,14 +69,14 @@
     "newTag": "Nuevo",
     "examTitle": "El Examen",
     "examDesc": "Un formulario sorpresa. Quince segundos por pregunta.",
-    "spoiler": "Spoiler",
+    "rulesTitle": "Reglas",
+    "rulesIntro": "Las reglas son sencillas:",
     "rules": [
-      "Son preguntas dateras sobre ti, los pankokis, la actividad, el stream y más.",
-      "Tienes 15 segundos por pregunta. Si se acaba el tiempo, se cuenta lo que hayas marcado.",
-      "Cada pregunta tiene de 1 a 4 alternativas. Algunas aceptan más de una respuesta.",
-      "No se puede volver atrás.",
-      "Al final se califica tu hoja: si tienes más correctas que incorrectas, apruebas."
+      "Imagina que estás haciendo tu posgrado y que tienes que rendir un examen final.",
+      "Las preguntas se centran en datos tuyos como streamer y vtuber desde 2023 al 2026.",
+      "Tienes 15 segundos para responder."
     ],
+    "rulesBlessing": "Que la Rosa de Guadalupe te ilumine y te acompañe.",
     "rulesFooter": "Es anónimo: no guardamos tus respuestas ni tu nombre.",
     "start": "Entendido, empezar",
     "confirm": "Confirmar",
@@ -92,6 +92,28 @@
     "yourAnswer": "Tu respuesta",
     "noAnswer": "Sin respuesta",
     "lastTry": "Tu último intento",
-    "play": "Jugar"
-  }
+    "play": "Jugar",
+    "reviewTitle": "Lo que fallaste",
+    "reviewPerfect": "Sin una sola falla. Cero repasos.",
+    "yourAnswerShort": "Tu respuesta",
+    "correctAnswer": "Correcta",
+    "certTitle": "Tu certificado",
+    "certIntro": "Aprobaste. Escribe cómo quieres que aparezca tu nombre (no se guarda ni se envía).",
+    "certName": "Tu nombre",
+    "certNamePlaceholder": "Estudiante panteril",
+    "certSvg": "Descargar SVG",
+    "certPng": "Descargar PNG",
+    "certError": "No pudimos crear la imagen PNG. Prueba con el SVG.",
+    "failTitle": "Excusa del día"
+  },
+  "failNotes": [
+    "El perro se comió tu tarea. Pero era un perro panteril, así que se entiende.",
+    "Dicen que los grandes streamers también reprueban su primer examen. Tú aún no eres grande, pero vas en camino.",
+    "Hoy Mercurio estaba retrógrado, la Rosa de Guadalupe en huelga y el wifi en cuarentena.",
+    "Cuenta oficial: la culpa fue del lag.",
+    "No reprobaste: descubriste 20 cosas nuevas que aprender.",
+    "El profesor Salaverde sospecha que no repasaste la transmisión de esa noche.",
+    "Tranquila, los gatos tienen siete vidas y tú tienes intentos infinitos.",
+    "Para la próxima, pon el cronómetro en tu corazón y no en tu ansiedad."
+  ]
 }

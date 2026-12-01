@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { gsap } from 'gsap';
 
 const LOGO = 'https://pub-bdbaaa8e6a3e405c965b621a6503229c.r2.dev/Shura%20HiwaLogo%206.png';
@@ -68,8 +69,7 @@ export default function LoadingScreen() {
                 <div className="cart">
                     <div className="cart__face w-[min(78vw,320px)] bg-[var(--surface)] p-5 text-[var(--text)]" style={{ background: '#261325' }}>
                         <div className="relative aspect-square w-full overflow-hidden border-[3px] border-[#fde0f6] bg-[var(--pink)]">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={LOGO} alt="" className="h-full w-full object-cover" />
+                            <Image src={LOGO} alt="" width={640} height={640} sizes="640px" priority className="h-full w-full object-cover" />
                         </div>
                         <p className="mt-4 text-center font-display text-xl font-bold uppercase tracking-tight">
                             Shake<span className="text-[var(--pink)]">-</span>Gang

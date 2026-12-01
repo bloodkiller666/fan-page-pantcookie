@@ -20,7 +20,7 @@ type GameId = 'puzzle' | 'trivia' | 'shuraRun' | 'examen';
 const ART = {
     puzzle: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAPYRsIWbUqNh-a-VWR_MO8g3khJ6eVMNX6l3H5fGPrUnEp01Ml2s40NsSvlvtiTugefIBHdWXFvpoW1Spin-uS77FQg9MXgAGwETbGisA0l-KLocksxXidPCAfLzLKLDN7np1hrP5S3aTv-YIdLwCIMV-66Vkjv2kVfQEi7UrO_Ev_Pcfs6kE5soxk7nbBk3M4FrD0Ezo5GotWMcnP64qcdaZfCUGC2ttpMGPwOPi0CvuAWp0Bp4YDnMR-wH4NnS5u_JdcX3Gto3c',
     trivia: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBy-_fx_lxjGNHUxeykasMYI7eCci5mIMRdbli2KJoQ6ZOh8zPX5DsPI2KOsFqJc9HcSLBsDlcI452Ao_WLwmI-0ulGTvujpIrNw3rV6EP23rWHoHyC0b_9WhsTu4gXGCNs7wrIB3x848y8sHaHOeeQxjezO_009KLOKX3ave43CMREIOLv0NG3rlSq6s0xtqfkZgW_FPAZOSlTUxkXeqbJBSxOFsD9ulxIm0WtO1OoPBymDTz75NSrsqNfrLgeK_s4DuFkLATDz-Q',
-    examen: 'https://pub-bdbaaa8e6a3e405c965b621a6503229c.r2.dev/Shura%20HiwaLogo%206.png',
+    examen: '/exam-cover.svg',
     shuraRun: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDdjL2V2Ot0p54beKJQMARTwB1-XsW7cbFdKE5S52XQnc3SkQl9nnZxUf5DT65t7bswUpYmW8cPJgJsyX2GRNELbKNEQaJ2aI47-UwDKipeFkQk7n2qC2GohuiQ0-FQsDpKZBRR1sElFOMN8zWZwGFSvqJ1WRfzAssc4j0TufHB5Bk2AprrWzu1mQ4TKYVeN4uX2c37yabAFKve30KaaRQYWJXXigGO4-usqEGCZ6Ji8vJblJx2hCX5C2Z42WjtRpyCnuT1LDxXZSk',
 };
 
@@ -110,6 +110,11 @@ const GamesContent = () => {
         e.preventDefault();
         items[(i + (e.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length].focus();
     };
+
+    // Straight to the exam from a link: hold the space instead of flashing the menu and shifting the page
+    if (searchParams?.get('game') === 'examen' && selected !== 'examen' && (!eventReady || eventActive)) {
+        return <div className="min-h-[70vh]" aria-busy="true" />;
+    }
 
     if (selected === 'examen') {
         return (

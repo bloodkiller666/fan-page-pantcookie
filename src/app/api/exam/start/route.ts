@@ -25,7 +25,10 @@ export async function POST(req: Request) {
             text: q.text,
             multiple: q.multiple,
             // Option order is shuffled per attempt; ids stay stable so grading does not depend on position
-            options: shuffle(q.options).map((o) => ({ id: o.id, text: o.text })),
+            // "All / none of the above" only makes sense at the end
+            options: shuffle(q.options)
+                .sort((a, b) => Number(/las anteriores/i.test(a.text)) - Number(/las anteriores/i.test(b.text)))
+                .map((o) => ({ id: o.id, text: o.text })),
         }));
 
         const token = await signTicket({ order: questions.map((q) => q.id), startedAt: Date.now() });

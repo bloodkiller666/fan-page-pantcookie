@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="3" fill="#180917" opacity="0.18"/>
+    </pattern>
+  </defs>
+
+  <!-- Background: sunburst and dots -->
+  <rect width="800" height="600" fill="#00e5ff"/>
+  <g fill="#fff" opacity="0.28">
+    <path d="M400 320 L230 -80 L390 -80 Z"/>
+    <path d="M400 320 L640 -80 L820 -20 Z"/>
+    <path d="M400 320 L880 230 L880 390 Z"/>
+    <path d="M400 320 L690 680 L520 680 Z"/>
+    <path d="M400 320 L200 680 L30 680 Z"/>
+    <path d="M400 320 L-80 380 L-80 220 Z"/>
+    <path d="M400 320 L-80 20 L40 -80 Z"/>
+  </g>
+  <rect width="800" height="600" fill="url(#dots)"/>
+
+  <!-- Exam sheet -->
+  <g transform="rotate(-7 390 320)">
+    <rect x="224" y="82" width="360" height="480" fill="#180917"/>
+    <rect x="204" y="62" width="360" height="480" fill="#fffdf6" stroke="#180917" stroke-width="10"/>
+    <path d="M262 62 V542" stroke="#ff007f" stroke-width="4" opacity="0.5"/>
+
+    <!-- Title and name lines -->
+    <rect x="286" y="100" width="170" height="26" fill="#180917"/>
+    <rect x="286" y="142" width="240" height="10" fill="#180917" opacity="0.3"/>
+    <path d="M204 180 H564" stroke="#180917" stroke-width="8"/>
+
+    <!-- Questions with their boxes -->
+    <g fill="#fffdf6" stroke="#180917" stroke-width="7">
+      <rect x="290" y="214" width="40" height="40"/>
+      <rect x="290" y="292" width="40" height="40"/>
+      <rect x="290" y="370" width="40" height="40"/>
+      <rect x="290" y="448" width="40" height="40"/>
+    </g>
+    <g fill="#180917" opacity="0.75">
+      <rect x="352" y="218" width="170" height="12"/>
+      <rect x="352" y="240" width="110" height="12"/>
+      <rect x="352" y="296" width="150" height="12"/>
+      <rect x="352" y="318" width="180" height="12"/>
+      <rect x="352" y="374" width="180" height="12"/>
+      <rect x="352" y="396" width="90" height="12"/>
+      <rect x="352" y="452" width="130" height="12"/>
+      <rect x="352" y="474" width="160" height="12"/>
+    </g>
+    <g fill="none" stroke="#ff007f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M294 232 L308 248 L343 202"/>
+      <path d="M294 310 L308 326 L343 280"/>
+      <path d="M294 374 L330 410 M330 374 L294 410"/>
+      <path d="M294 466 L308 482 L343 436"/>
+    </g>
+  </g>
+
+  <!-- Grade stamp: A+ -->
+  <g transform="translate(600 410) rotate(12)">
+    <circle cx="8" cy="10" r="112" fill="#180917"/>
+    <circle r="112" fill="#ff007f" stroke="#180917" stroke-width="10"/>
+    <circle r="88" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="18 12"/>
+    <g fill="none" stroke="#fff" stroke-width="20" stroke-linecap="square">
+      <path d="M-58 46 L-18 -48 L22 46"/>
+      <path d="M-42 14 H6"/>
+      <path d="M52 -42 V14 M24 -14 H80" stroke-width="15"/>
+    </g>
+  </g>
+
+  <!-- Stopwatch: the clock of each question -->
+  <g transform="translate(650 132)">
+    <rect x="-18" y="-100" width="36" height="30" fill="#ffee00" stroke="#180917" stroke-width="8"/>
+    <circle cx="8" cy="10" r="76" fill="#180917"/>
+    <circle r="76" fill="#ffee00" stroke="#180917" stroke-width="10"/>
+    <circle r="52" fill="#fffdf6" stroke="#180917" stroke-width="7"/>
+    <path d="M0 0 L0 -52 A52 52 0 0 1 52 0 Z" fill="#ff007f"/>
+    <path d="M0 0 V-38 M0 0 L28 0" stroke="#180917" stroke-width="9" stroke-linecap="round"/>
+    <circle r="8" fill="#180917"/>
+  </g>
+
+  <!-- Pencil -->
+  <g transform="translate(150 430) rotate(38)" stroke="#180917" stroke-width="9" stroke-linejoin="round">
+    <path d="M-28 -170 H44 V110 L8 180 L-28 110 Z" fill="#180917" stroke="none" transform="translate(10 8)"/>
+    <rect x="-36" y="-170" width="72" height="44" fill="#ff007f"/>
+    <rect x="-36" y="-126" width="72" height="26" fill="#fffdf6"/>
+    <rect x="-36" y="-100" width="72" height="210" fill="#ffee00"/>
+    <path d="M-12 -100 V110 M12 -100 V110" stroke-width="5"/>
+    <path d="M-36 110 H36 L0 180 Z" fill="#ffd7a8"/>
+    <path d="M-14 152 H14 L0 180 Z" fill="#180917"/>
+  </g>
+</svg>

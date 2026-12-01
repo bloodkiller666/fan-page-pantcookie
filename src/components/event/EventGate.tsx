@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { gsap } from 'gsap';
 import { MdArrowForward, MdVolumeOff, MdVolumeUp } from 'react-icons/md';
@@ -162,8 +163,7 @@ export default function EventGate() {
                             {/* Speaker */}
                             <div className="flex items-center gap-5">
                                 <span className="relative block h-20 w-20 shrink-0 overflow-hidden border-[3px] border-[#fde0f6] bg-[var(--pink)] shadow-[5px_5px_0_var(--pink)] sm:h-24 sm:w-24">
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={LOGO} alt="" className="h-full w-full object-cover" />
+                                    <Image src={LOGO} alt="" width={160} height={160} sizes="160px" className="h-full w-full object-cover" />
                                 </span>
                                 <span className="flex h-12 items-end gap-1.5" aria-hidden>
                                     {[0, 1, 2, 3, 4].map((i) => (

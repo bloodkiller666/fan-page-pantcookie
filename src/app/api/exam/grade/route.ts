@@ -14,7 +14,8 @@ const bodySchema = z.object({
 
 /**
  * Grades an attempt. Stateless and anonymous: nothing is stored.
- * It answers right/wrong per question, never which option was the right one.
+ * While answering it never reveals the key. Once graded, the missed questions come back with their
+ * right answer so the player can learn from them; the ones answered correctly reveal nothing.
  */
 export async function POST(req: Request) {
     if (!rateLimit(`exam-grade:${getIP(req)}`, 30, 60_000).success) {
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
             const correctSet = new Set(q?.options.filter((o) => o.correct).map((o) => o.id) ?? []);
             const pickedSet = new Set(picked);
             const correct = !!q && pickedSet.size > 0 && pickedSet.size === correctSet.size && [...pickedSet].every((p) => correctSet.has(p));
-            return { id, correct, picked: [...pickedSet] };
+            return { id, correct, picked: [...pickedSet], answer: correct ? undefined : [...correctSet] };
         });
 
         const correctCount = results.filter((r) => r.correct).length;

@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { gsap } from 'gsap';
@@ -156,8 +157,7 @@ const Navbar = () => {
                 {/* Logo plate */}
                 <Link href="/" onClick={(e) => go(e, '/')} className="group flex items-center gap-3 self-center" aria-label="SHAKE-GANG">
                     <span className="relative block h-11 w-11 shrink-0 overflow-hidden border-[3px] border-[var(--line)] bg-[var(--pink)] shadow-[3px_3px_0_var(--shadow)] transition-transform duration-150 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={LOGO} alt="" className="h-full w-full object-cover" />
+                        <Image src={LOGO} alt="" width={88} height={88} sizes="88px" priority className="h-full w-full object-cover" />
                     </span>
                     <span className="hidden leading-none sm:block">
                         <span className="block font-display text-xl font-bold uppercase tracking-tight">

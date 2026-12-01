@@ -6,6 +6,11 @@ const nextConfig = {
     async headers() {
         return [
             {
+                // Event voice lines: cached by the CDN and the browser so far-away visitors fetch them once
+                source: '/audio/event/:file*',
+                headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+            },
+            {
                 source: '/:path*',
                 headers: [
                     {
