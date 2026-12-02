@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { EVENT, isEventActive, isLockedApi, isLockedGame, isLockedRoute } from './lib/event';
 import { createPreviewToken, isValidPreviewToken } from './lib/previewToken';
-import { isDisabledPath } from './lib/features';
 
 /**
  * Event mode. The server decides what is closed, so hiding a link is never the only protection:
@@ -42,17 +41,9 @@ function route(req: NextRequest, active: boolean): NextResponse {
     const { nextUrl } = req;
     const path = nextUrl.pathname;
 
-    // Parts switched off in lib/features.ts, whatever the date
-    if (isDisabledPath(path)) {
-        if (path.startsWith('/api/')) return NextResponse.json({ error: 'disabled' }, { status: 404 });
-        // The admin panel stays unannounced; public sections explain that they are closed
-        if (path.startsWith('/admin')) return NextResponse.redirect(new URL('/', req.url));
-        return closedPage(req, path);
-    }
-
     if (!active) {
         // Before the event nobody should find the closed-section page or the new game's API
-        if (path === '/cerrado' && !isDisabledPath(nextUrl.searchParams.get('de') ?? '')) return NextResponse.redirect(new URL('/', req.url));
+        if (path === '/cerrado') return NextResponse.redirect(new URL('/', req.url));
         if (path.startsWith('/api/exam')) return NextResponse.json({ error: 'not_found' }, { status: 404 });
         return NextResponse.next();
     }

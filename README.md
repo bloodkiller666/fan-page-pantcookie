@@ -8,8 +8,8 @@ Una plataforma interactiva de alto rendimiento dedicada a la comunidad de **Shur
 
 - **🎮 Centro de Juegos**: Colección de minijuegos interactivos (Shura Run, Puzzle, Trivia) desarrollados con React y lógica de estado avanzada.
 - **🖼️ Galería Multimedia**: Sistema de gestión de imágenes y videos optimizado con Cloudinary y filtrado dinámico.
-- **💬 Chat en Tiempo Real**: Comunicación directa para la comunidad integrada con Firebase/Supabase.
-- **📊 Admin Dashboard**: Panel de control con analíticas de redes sociales en tiempo real usando Recharts.
+- **💬 Chat con IA**: Conversación con el personaje de la comunidad (Groq).
+- **📝 El Examen**: 20 preguntas al azar desde Neon, con certificado o insignia al terminar.
 - **🌐 Multi-lenguaje**: Soporte completo para Español, Inglés, Japonés y Francés.
 - **✨ Animaciones Premium**: Experiencia de usuario fluida impulsada por GSAP (GreenSock Animation Platform).
 
@@ -19,9 +19,8 @@ Una plataforma interactiva de alto rendimiento dedicada a la comunidad de **Shur
 - **Lenguaje**: [TypeScript](https://www.typescriptlang.org/)
 - **Estilos**: [Tailwind CSS](https://tailwindcss.com/)
 - **Animaciones**: [GSAP](https://greensock.com/gsap/) + [ScrollTrigger](https://greensock.com/scrolltrigger/)
-- **Backend/DB**: [Supabase](https://supabase.com/) & [Firebase](https://firebase.google.com/)
-- **Storage**: [AWS S3](https://aws.amazon.com/s3/) & [Cloudinary](https://cloudinary.com/)
-- **Gráficos**: [Recharts](https://recharts.org/)
+- **Base de datos**: [Neon](https://neon.tech/) (PostgreSQL)
+- **Medios**: Cloudflare R2 y [Cloudinary](https://cloudinary.com/)
 
 ## 🛠️ Instalación y Desarrollo
 
@@ -37,7 +36,7 @@ Una plataforma interactiva de alto rendimiento dedicada a la comunidad de **Shur
    Las reglas de seguridad de dependencias están en `pnpm-workspace.yaml`. No uses `npm install`: ignora esas reglas.
 
 3. **Configurar variables de entorno**:
-   Crea un archivo `.env.local` basado en los servicios utilizados (Supabase, Firebase, Cloudinary, AWS).
+   Crea un archivo `.env.local` a partir de `.env.example`.
 
 4. **Ejecutar en desarrollo**:
    ```bash

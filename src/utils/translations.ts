@@ -61,7 +61,7 @@ export const translations = {
             heroGames: "Jugar Ahora",
             features: {
                 multimediaDesc: "Explora nuestra galería de fotos y videos de la comunidad pantcake",
-                gamesDesc: "¡Diviértete con nuestros juegos interactivos y compite en los rankings!",
+                gamesDesc: "¡Diviértete con nuestros juegos interactivos!",
                 chatDesc: "Habla con nuestro IA oficial y diviértete con la Shake-Gang.",
                 messagesDesc: "Deja un mensaje especial en el muro para que lo vea ShuraHiwa.",
                 aboutDesc: "Conoce más sobre ShuraHiwa y la comunidad pantcake"
@@ -204,7 +204,7 @@ export const translations = {
                 exit: "Salir",
                 rulesTitle: "🧩 Reglas del Puzzle",
                 rule1: "1. Arrastra las piezas para completar la imagen original.",
-                rule2: "2. Completa el puzzle en el menor tiempo posible para entrar al ranking.",
+                rule2: "2. Completa el puzzle en el menor tiempo posible.",
                 rule3: "3. Puedes cambiar la dificultad, pero perderás tu progreso actual.",
                 ruleLuck: "¡Buena suerte, panqueque! 🥞",
                 restartConfirm: "¿Estás seguro de querer reiniciar?",
@@ -227,7 +227,7 @@ export const translations = {
                 rulesMueve: "Mueve las piezas",
                 rulesMueveDesc: "Arrastra las piezas para completar la imagen correctamente.",
                 rulesVelocidad: "Velocidad es clave",
-                rulesVelocidadDesc: "Completa en el menor tiempo posible para subir en el ranking.",
+                rulesVelocidadDesc: "Completa en el menor tiempo posible.",
                 rulesCuidado: "Cuidado al cambiar",
                 rulesCuidadoDesc: "Cambiar la dificultad reiniciará tu progreso actual de inmediato.",
                 startGame: "Comenzar Juego",

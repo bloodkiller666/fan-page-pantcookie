@@ -5,15 +5,12 @@ import { MdArrowBack, MdBolt, MdHeadphones, MdHeadset, MdHelp, MdLogout, MdMilit
 import { triviaQuestions } from '../../../utils/triviaQuestions';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useGameSounds } from '../../../hooks/useGameSounds';
-import { submitGameScore, checkExistingScore } from '../../../utils/supabaseScoreService';
-import Leaderboard from '../Leaderboard';
-import ScoreOverwriteModal from '../ScoreOverwriteModal';
 import RulesModal from '../RulesModal';
 import PauseMenu from '../PauseMenu';
 import ConfirmDialog from '../ConfirmDialog';
 import QuestionStage from './QuestionStage';
 import { CategoryPicker, ModePicker, Countdown } from './Pickers';
-import { GameOverScreen, SessionStats, leaderboardKey } from './Results';
+import { GameOverScreen, SessionStats } from './Results';
 import type { Category, GameMode, TriviaQuestion } from './types';
 
 export type { Category, GameMode, TriviaQuestion } from './types';
@@ -46,7 +43,6 @@ const TriviaGame = ({ playerName }: { playerName: string }) => {
   const [gameMode, setGameMode] = useState<GameMode | null>(null);
   const [started, setStarted] = useState(false);
   const [isCountingDown, setIsCountingDown] = useState(false);
-  const [updateMessage, setUpdateMessage] = useState<string | null>(null);
   const [countValue, setCountValue] = useState(3);
   const [feedback, setFeedback] = useState<{ type: 'correct' | 'incorrect' | 'timeout'; text: string } | null>(null);
   const [index, setIndex] = useState(0);
@@ -62,8 +58,6 @@ const TriviaGame = ({ playerName }: { playerName: string }) => {
   const [showPauseMenu, setShowPauseMenu] = useState(false);
   const [showRestartConfirm, setShowRestartConfirm] = useState(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
-  const [showOverwriteModal, setShowOverwriteModal] = useState(false);
-  const [pendingScoreData, setPendingScoreData] = useState<{ score: number, oldScore: number } | null>(null);
   const [showNavigationConfirm, setShowNavigationConfirm] = useState(false);
   const [pendingNavigationAction, setPendingNavigationAction] = useState<(() => void) | null>(null);
 
@@ -462,33 +456,6 @@ const TriviaGame = ({ playerName }: { playerName: string }) => {
       setGameOver(true);
       playVictory();
 
-      // Submit score logic
-      if (category && gameMode) {
-        const scoreDifficulty = category === 'music' ? `${category}:${gameMode}` : category;
-
-        // 1. Check if we should show overwrite modal
-        const check = await checkExistingScore('trivia', playerName, scoreDifficulty);
-
-        if (check.exists && check.score !== null) {
-          // If new score is better (higher for trivia), ask to overwrite
-          if (score > check.score) {
-            setPendingScoreData({ score, oldScore: check.score });
-            setShowOverwriteModal(true);
-            return;
-          } else {
-            // If not better, just ignore (existing service logic already handles this, but good to be explicit here)
-            return;
-          }
-        }
-
-        // 2. If no existing score, just submit
-        const result = await submitGameScore('trivia', playerName, score, scoreDifficulty, { mode: gameMode });
-
-        if (result.success && result.updated) {
-          setUpdateMessage(t('games.trivia.scoreUpdating'));
-          setTimeout(() => setUpdateMessage(null), 3500);
-        }
-      }
       return;
     }
 
@@ -528,27 +495,10 @@ const TriviaGame = ({ playerName }: { playerName: string }) => {
     if (audioRef.current) {
       audioRef.current.pause();
     }
-    setShowOverwriteModal(false);
-    setPendingScoreData(null);
   };
 
   const handleGoHome = () => {
     router.push('/games');
-  };
-
-  const confirmOverwrite = async () => {
-    if (!pendingScoreData || !category || !gameMode) return;
-
-    setShowOverwriteModal(false);
-    const scoreDifficulty = category === 'music' ? `${category}:${gameMode}` : category;
-
-    const result = await submitGameScore('trivia', playerName, pendingScoreData.score, scoreDifficulty, { mode: gameMode });
-
-    if (result.success) {
-      setUpdateMessage(t('games.trivia.scoreUpdating'));
-      setTimeout(() => setUpdateMessage(null), 3500);
-    }
-    setPendingScoreData(null);
   };
 
   // ---------------------------------------------------------------------------
@@ -610,10 +560,6 @@ const TriviaGame = ({ playerName }: { playerName: string }) => {
         maxStreak={maxStreak}
         correct={timedStats.correct}
         incorrect={timedStats.incorrect}
-        category={category}
-        mode={gameMode}
-        playerName={playerName}
-        updateMessage={updateMessage}
         onPlayAgain={resetToSelection}
         onBack={resetToSelection}
       />
@@ -646,7 +592,6 @@ const TriviaGame = ({ playerName }: { playerName: string }) => {
           onPause={() => setShowPauseMenu(true)}
         />
         <aside className="flex flex-col gap-8 lg:sticky lg:top-24">
-          <Leaderboard game="trivia" category={leaderboardKey(category, gameMode)} mode={gameMode} currentPlayer={playerName} className="w-full" />
           {!isMusicRapid || gameMode === 'insane' || gameMode === 'chaos' ? (
             <SessionStats correct={timedStats.correct} incorrect={timedStats.incorrect} streak={timedStats.streak} />
           ) : null}
@@ -746,15 +691,6 @@ const TriviaGame = ({ playerName }: { playerName: string }) => {
         instructions={rulesInstructions}
       />
 
-      <ScoreOverwriteModal
-        isOpen={showOverwriteModal}
-        onConfirm={confirmOverwrite}
-        onCancel={() => setShowOverwriteModal(false)}
-        playerName={playerName}
-        gameType="trivia"
-        oldScore={pendingScoreData?.oldScore || 0}
-        newScore={pendingScoreData?.score || 0}
-      />
     </div>
   );
 };

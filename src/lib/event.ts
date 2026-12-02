@@ -18,13 +18,13 @@ export const EVENT = {
     introSeenKey: 'evento_intro_visto',
 
     /** Sections closed while the event runs. Home, Games, legal pages and admin stay open. */
-    lockedRoutes: ['/chat', '/mensajes', '/multimedia', '/about'],
+    lockedRoutes: ['/chat', '/multimedia', '/about'],
     /** Games closed while the event runs. */
     lockedGames: ['puzzle', 'trivia', 'shuraRun'],
     /** The one game that opens. */
     openGame: 'examen',
     /** Endpoints that must refuse to work while their section is closed. */
-    lockedApi: ['/api/chat', '/api/upload', '/api/moderate-message'],
+    lockedApi: ['/api/chat'],
 } as const;
 
 export function isEventActive(now: number = Date.now(), preview = false): boolean {

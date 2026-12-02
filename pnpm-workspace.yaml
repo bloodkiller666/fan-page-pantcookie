@@ -9,13 +9,10 @@ strictDepBuilds: true # falla si aparece un script de instalación sin revisar
 
 # Scripts de instalación revisados: false = no se ejecutan
 allowBuilds:
-  '@firebase/util': false
-  protobufjs: false
   unrs-resolver: false
 
 # Versiones mínimas seguras (pnpm no lee "overrides" de package.json)
 overrides:
-  '@grpc/grpc-js': ^1.13.6 # Firebase pide ~1.9.0, con vulnerabilidades
   postcss: ^8.5.10
   braces: ^3.0.3
   micromatch: ^4.0.8
@@ -24,5 +21,4 @@ overrides:
   send: ^0.19.0
   serialize-javascript: ^6.0.2
   terser: ^5.31.0
-  protobufjs: ^7.5.8
-  '@protobufjs/utf8': ^1.1.1
+  cross-spawn: ^7.1.0 # inyeccion de comandos en 7.0.x (llega por ESLint)

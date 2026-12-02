@@ -18,14 +18,14 @@ Inferred from the code: a community fan page for ShuraHiwa's audience. It hosts 
 
 ## Positioning
 
-Inferred: the mechanism a generic fan page could not copy is the community's own games, AI character and wall, all built around ShuraHiwa's lore ("pantcakes", "ShakeGang").
+Inferred: the mechanism a generic fan page could not copy is the community's own games and AI character, all built around ShuraHiwa's lore ("pantcakes", "ShakeGang").
 
 ## Capabilities and Constraints
 
 - Next.js 15 App Router, React 19, TypeScript, Tailwind 3, GSAP. Existing code, not greenfield.
-- Routes: `/`, `/games`, `/multimedia`, `/chat`, `/mensajes`, `/about`, `/legal/{faq,privacy,terms}`, `/admin/dashboard`.
+- Routes: `/`, `/games`, `/multimedia`, `/chat`, `/about`, `/legal/{faq,privacy,terms}`.
 - Four languages (ES/EN/JA/FR) via `LanguageContext` and `src/utils/translations.ts`; layouts must survive long French and CJK strings.
-- Backends: Supabase (scores), Firebase (wall), Groq (chat and moderation), R2/Cloudinary (media).
+- Backends: Neon (exam), Groq (chat), R2/Cloudinary (media).
 - Security and server behaviour were reworked and must not regress; the redesign is visual and structural on the client.
 
 ## Brand Commitments

@@ -1,12 +1,6 @@
 'use client';
-import { MdArrowBack, MdLeaderboard, MdRefresh, MdWhatshot } from 'react-icons/md';
+import { MdArrowBack, MdRefresh, MdWhatshot } from 'react-icons/md';
 import { useLanguage } from '../../../context/LanguageContext';
-import Leaderboard from '../Leaderboard';
-import type { Category, GameMode } from './types';
-
-/** Leaderboard filter key: music scores are stored per mode ("music:insane"). */
-export const leaderboardKey = (category: Category | null, mode: GameMode | null) =>
-    category === 'music' && mode ? `${category}:${mode}` : (category ?? 'pantcake');
 
 interface SessionStatsProps {
     correct: number;
@@ -24,7 +18,7 @@ export function SessionStats({ correct, incorrect, streak }: SessionStatsProps) 
             <div className="cart">
                 <div className="cart__face p-5">
                     <h3 className="mb-4 flex items-center gap-2 font-display text-sm font-bold uppercase tracking-[0.14em]">
-                        <MdLeaderboard className="text-xl text-[var(--pink)]" aria-hidden />
+                        <MdRefresh className="text-xl text-[var(--pink)]" aria-hidden />
                         {t('games.trivia.yourStats')}
                     </h3>
                     <dl className="space-y-3 font-display text-base font-bold uppercase">
@@ -59,15 +53,11 @@ interface GameOverProps {
     maxStreak: number;
     correct: number;
     incorrect: number;
-    category: Category | null;
-    mode: GameMode | null;
-    playerName: string;
-    updateMessage: string | null;
     onPlayAgain: () => void;
     onBack: () => void;
 }
 
-export function GameOverScreen({ score, maxStreak, correct, incorrect, category, mode, playerName, updateMessage, onPlayAgain, onBack }: GameOverProps) {
+export function GameOverScreen({ score, maxStreak, correct, incorrect, onPlayAgain, onBack }: GameOverProps) {
     const { t } = useLanguage();
 
     return (
@@ -93,15 +83,7 @@ export function GameOverScreen({ score, maxStreak, correct, incorrect, category,
                 </div>
             </div>
 
-            {updateMessage && <p className="tag tag--pink mx-auto">{updateMessage}</p>}
-
-            <div className="grid items-start gap-8 lg:grid-cols-[1fr_16rem]">
-                <div>
-                    <h2 className="mb-4 font-display text-2xl font-bold uppercase">{t('games.trivia.standings')}</h2>
-                    <Leaderboard game="trivia" category={leaderboardKey(category, mode)} mode={mode ?? undefined} currentPlayer={playerName} className="w-full" />
-                </div>
-                <SessionStats correct={correct} incorrect={incorrect} streak={0} />
-            </div>
+            <SessionStats correct={correct} incorrect={incorrect} streak={0} />
 
             <div className="flex flex-wrap justify-center gap-4">
                 <button type="button" onClick={onPlayAgain} className="btn !px-8 !py-4 !text-lg">

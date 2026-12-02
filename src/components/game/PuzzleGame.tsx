@@ -3,12 +3,9 @@ import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import DifficultySelector from './DifficultySelector';
 import PuzzleBoard from './PuzzleBoard';
-import Leaderboard from './Leaderboard';
 import { getRandomPuzzleImage } from '../../utils/imageSelector';
-import { submitGameScore, checkExistingScore } from '../../utils/supabaseScoreService';
 import { useLanguage } from '../../context/LanguageContext';
 import { useGameSounds } from '../../hooks/useGameSounds';
-import ScoreOverwriteModal from './ScoreOverwriteModal';
 import RulesModal from './RulesModal';
 import PauseMenu from './PauseMenu';
 import GameDialog from './GameDialog';
@@ -27,8 +24,6 @@ const PuzzleGame = ({ playerName }: { playerName: string }) => {
     const [showRestartConfirm, setShowRestartConfirm] = useState(false);
     const [showExitConfirm, setShowExitConfirm] = useState(false);
     const [showVictoryScreen, setShowVictoryScreen] = useState(false);
-    const [showOverwriteModal, setShowOverwriteModal] = useState(false);
-    const [pendingScoreData, setPendingScoreData] = useState<{ score: number, oldScore: number } | null>(null);
 
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -65,33 +60,11 @@ const PuzzleGame = ({ playerName }: { playerName: string }) => {
         router.push(`/games?${params.toString()}`, { scroll: false });
     };
 
-    const handlePuzzleComplete = async () => {
+    const handlePuzzleComplete = () => {
         setIsTimerRunning(false);
         setGameState('completed');
         playVictory();
-
-        const check = await checkExistingScore('puzzle', playerName.trim(), difficulty);
-
-        if (check.exists && check.score !== null) {
-            if (elapsedTime < check.score) {
-                setPendingScoreData({ score: elapsedTime, oldScore: check.score });
-                setShowOverwriteModal(true);
-                return;
-            } else {
-                return;
-            }
-        }
-
-        await submitGameScore('puzzle', playerName.trim(), elapsedTime, difficulty);
     };
-
-    const confirmOverwrite = async () => {
-        if (!pendingScoreData) return;
-        setShowOverwriteModal(false);
-        await submitGameScore('puzzle', playerName.trim(), pendingScoreData.score, difficulty);
-        setPendingScoreData(null);
-    };
-
 
     const handleShare = () => {
         const timeStr = `${Math.floor(elapsedTime / 60)}:${(elapsedTime % 60).toString().padStart(2, '0')}`;
@@ -330,9 +303,6 @@ const PuzzleGame = ({ playerName }: { playerName: string }) => {
                     )}
                 </div>
 
-                <aside className="w-full shrink-0 lg:w-96">
-                    <Leaderboard difficulty={difficulty} currentPlayer={playerName} game="puzzle" />
-                </aside>
             </main>
 
             <RulesModal isOpen={showRules} onContinue={confirmStartGame} title={t('games.puzzle.rulesTitle') || 'Reglas del Puzzle'} icon={<MdExtension />} instructions={puzzleRules} />
@@ -387,15 +357,6 @@ const PuzzleGame = ({ playerName }: { playerName: string }) => {
                 </div>
             </GameDialog>
 
-            <ScoreOverwriteModal
-                isOpen={showOverwriteModal}
-                onConfirm={confirmOverwrite}
-                onCancel={() => setShowOverwriteModal(false)}
-                playerName={playerName}
-                gameType="puzzle"
-                oldScore={pendingScoreData?.oldScore || 0}
-                newScore={pendingScoreData?.score || 0}
-            />
         </div>
     );
 };

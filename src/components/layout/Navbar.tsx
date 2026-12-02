@@ -7,7 +7,6 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MdClose, MdDarkMode, MdExpandMore, MdLightMode, MdLock, MdMenu, MdTranslate } from 'react-icons/md';
 import { isLockedGame, isLockedRoute } from '../../lib/event';
-import { isDisabledPath } from '../../lib/features';
 import { useEvent } from '../../lib/useEvent';
 import { ES, US, JP, FR } from 'country-flag-icons/react/3x2';
 import { useLanguage } from '../../context/LanguageContext';
@@ -35,7 +34,7 @@ const Navbar = () => {
     const { transitionTo } = useTransition();
     const pathname = usePathname() || '';
     const { active: eventActive } = useEvent();
-    const closed = (path: string) => isDisabledPath(path) || (eventActive && isLockedRoute(path));
+    const closed = (path: string) => eventActive && isLockedRoute(path);
 
     const [theme, setTheme] = useState<'dark' | 'light'>('dark');
     const [menuOpen, setMenuOpen] = useState(false);
@@ -125,14 +124,6 @@ const Navbar = () => {
             ].filter((sub) => !(eventActive && isLockedGame(sub.path.split('game=')[1]))),
         },
         { path: '/chat', label: t('nav.chat') },
-        {
-            path: '/mensajes',
-            label: t('nav.mensajes'),
-            subItems: [
-                { label: t('nav.mensajesWrite'), path: '/mensajes?view=write' },
-                { label: t('nav.mensajesRead'), path: '/mensajes?view=read' },
-            ],
-        },
         { path: '/about', label: t('nav.about') },
     ];
 

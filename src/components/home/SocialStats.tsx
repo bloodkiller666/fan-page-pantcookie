@@ -75,9 +75,6 @@ export default function SocialStats() {
         fetchYoutubeStats();
         fetchDiscordStats();
         fetchTwitchStats();
-
-        // Background daily sync: the endpoint decides whether anything needs doing.
-        fetch('/api/social/auto-sync').catch(() => {});
     }, [API_KEY, CHANNEL_ID]);
 
     const stats: Stat[] = useMemo(

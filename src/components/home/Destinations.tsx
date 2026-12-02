@@ -3,11 +3,10 @@ import { useRef } from 'react';
 import Link from 'next/link';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { MdArrowForward, MdForum, MdInfo, MdMail, MdPhotoLibrary, MdSportsEsports } from 'react-icons/md';
+import { MdArrowForward, MdForum, MdInfo, MdPhotoLibrary, MdSportsEsports } from 'react-icons/md';
 import type { IconType } from 'react-icons';
 import { useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { isDisabledPath } from '../../lib/features';
 import { useTransition } from '../../context/TransitionContext';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 import RevealTitle from '../ui/RevealTitle';
@@ -34,7 +33,6 @@ export default function Destinations() {
         { path: '/multimedia', title: t('nav.multimedia'), description: t('home.features.multimediaDesc'), Icon: MdPhotoLibrary, tone: 'pink', image: `${R2}/ShuraHiwa-RnC-by-Parkiranhonda.webp` },
         { path: '/games', title: t('nav.games'), description: t('home.features.gamesDesc'), Icon: MdSportsEsports, tone: 'blue', image: `${R2}/1115_sin_titulo_20240914183653_1.webp` },
         { path: '/chat', title: t('nav.chat'), description: t('home.features.chatDesc'), Icon: MdForum, tone: 'cyan', image: `${R2}/ShuraHiwas_Summer_2025.jpg` },
-        { path: '/mensajes', title: t('nav.mensajes'), description: t('home.features.messagesDesc'), Icon: MdMail, tone: 'yellow', image: `${R2}/Recording-2026-03-20-21-04-03.png` },
         { path: '/about', title: t('nav.about'), description: t('home.features.aboutDesc'), Icon: MdInfo, tone: 'plain', image: `${R2}/Tanabata1_by_higashibara_n.webp` },
     ];
 
@@ -90,7 +88,7 @@ export default function Destinations() {
                 </p>
 
                 <div className="mt-20 space-y-24 sm:space-y-32">
-                    {items.filter((item) => !isDisabledPath(item.path)).map(({ path, title, description, Icon, tone, image }, i) => (
+                    {items.map(({ path, title, description, Icon, tone, image }, i) => (
                         <article key={path} className="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
                             <Link
                                 href={path}

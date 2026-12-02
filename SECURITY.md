@@ -5,15 +5,14 @@ This document outlines the security measures implemented in this project to prot
 ## 🛡️ Implemented Protections
 
 ### 1. SQL Injection Protection
-The project is architected to be **SQL Injection proof** by design:
-- **ORM/SDK Enforcement**: We use the **Supabase JavaScript SDK** (`@supabase/supabase-js`) and **Firebase Firestore** for all database interactions.
-- **Parametrized Queries**: These libraries use parametrized queries internally, meaning user input is never interpreted as code.
-- **Audit Rule**: Never use raw SQL strings or string concatenation to build database queries.
+- **Parametrized Queries**: The only database is Neon (PostgreSQL); every query goes through placeholders, so user input is never interpreted as SQL.
+- **Least privilege**: The website connects with a read-only user and Row Level Security is enabled (`db/exam_security.sql`).
+- **Audit Rule**: Never build database queries by concatenating strings.
 
 ### 2. Input Validation (Zod Shield)
 Every entry point (API Route) is protected by a **Zod Validation Layer**:
 - **Chat API**: Validates message length (max 2000 chars), image URLs, and intensity ranges.
-- **Admin APIs**: Validated using strict schemas to prevent malformed data from reaching the database or AI services.
+- **Exam APIs**: Validate the signed ticket and the shape of the answers.
 
 ### 3. Global Security Middleware
 A centralized `src/proxy.ts` handles:
@@ -30,9 +29,9 @@ The application enforces industry-standard headers:
 
 ### 5. Whitelisted Domains (CSP)
 The application only communicates with trusted providers:
-- **Media (Audio/Video)**: Cloudinary (`res.cloudinary.com`), Cloudflare R2 (`*.r2.dev`), Firebase (`*.firebasestorage.app`).
+- **Media (Audio/Video)**: Cloudinary (`res.cloudinary.com`), Cloudflare R2 (`*.r2.dev`).
 - **Assets (Images/Textures)**: TransparentTextures, ImageKit, YouTube Thumbnails (`*.ytimg.com`), Google User Content.
-- **APIs & Realtime**: Supabase, Firebase Firestore, Groq AI, Discord, Twitch.
+- **APIs & Realtime**: Groq AI, Discord, Twitch.
 - **Embeds**: YouTube, YouTube No-Cookie, Twitch Player.
 
 ---

@@ -1,7 +1,5 @@
 'use client';
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { submitGameScore, checkExistingScore } from '../../../utils/supabaseScoreService';
-import Leaderboard from '../Leaderboard';
 import { useLanguage } from '../../../context/LanguageContext';
 import { gsap } from 'gsap';
 import { MdArrowBack, MdDirectionsRun, MdKeyboard, MdLogout, MdPlayArrow, MdRefresh, MdTune } from 'react-icons/md';
@@ -31,7 +29,6 @@ export default function ShuraRunGame({ playerName }: { playerName: string }) {
     const [showGameOverUI, setShowGameOverUI] = useState(false);
     const [score, setScore] = useState(0);
     const [highScore, setHighScore] = useState(0);
-    const [updateMessage, setUpdateMessage] = useState<string | null>(null);
     const [isPaused, setIsPaused] = useState(false);
     const [showPauseMenu, setShowPauseMenu] = useState(false);
     const [showExitConfirm, setShowExitConfirm] = useState(false);
@@ -220,25 +217,7 @@ export default function ShuraRunGame({ playerName }: { playerName: string }) {
             setHighScore(scoreRef.current);
         }
 
-        const name = playerName || 'Anonymous';
-        const check = await checkExistingScore('shura_run', name);
-
-        if (check.exists && check.score !== null) {
-            if (scoreRef.current > check.score) {
-                const result = await submitGameScore('shura_run', name, scoreRef.current);
-                if (result.success && result.updated) {
-                    setUpdateMessage(t('games.shuraRun.updatingScore'));
-                    setTimeout(() => setUpdateMessage(null), 3000);
-                }
-            }
-        } else {
-            const result = await submitGameScore('shura_run', name, scoreRef.current);
-            if (result.success && result.updated) {
-                setUpdateMessage(t('games.shuraRun.updatingScore'));
-                setTimeout(() => setUpdateMessage(null), 3000);
-            }
-        }
-    }, [t, playerName]);
+    }, []);
 
     const gameLoop = useCallback((timestamp: number) => {
         if (gameState === 'start' || isPausedRef.current || !assetsLoaded) return;
@@ -976,7 +955,6 @@ export default function ShuraRunGame({ playerName }: { playerName: string }) {
                                                 <p className="score mt-2 text-lg sm:text-2xl">{highScore.toString().padStart(5, '0')}</p>
                                             </div>
                                         </div>
-                                        {updateMessage && <p className="mb-3 text-center text-sm font-bold uppercase">{updateMessage}</p>}
                                         <div className="flex flex-col gap-3">
                                             <button type="button" autoFocus onClick={(e) => { e.stopPropagation(); startGame(); }} {...STOP} className={`btn btn--yellow ${BTN} [--line:var(--ink)] [--shadow:var(--ink)]`}>
                                                 <MdRefresh className="text-2xl" aria-hidden />
@@ -995,13 +973,8 @@ export default function ShuraRunGame({ playerName }: { playerName: string }) {
                 </div>
             </section>
 
-            {/* Ranking and side panels */}
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-3">
-                <div className="lg:col-span-2">
-                    <h2 className="mb-6 font-display text-3xl font-bold uppercase leading-none">{t('games.shuraRun.hallOfFame')}</h2>
-                    <Leaderboard game="shura_run" currentPlayer={playerName} className="w-full" />
-                </div>
-
+            {/* Side panels */}
+            <div className="grid grid-cols-1 gap-10">
                 <div className="space-y-8">
                     <div className="cart-shell">
                         <div className="cart">
